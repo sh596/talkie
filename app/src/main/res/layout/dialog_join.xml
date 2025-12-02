@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:background="@color/transparent"
+              android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@drawable/popup_title"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/join"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:textColor="@color/White"
+            android:textStyle="bold"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/White"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="250dp"
+            android:layout_height="35dp"
+            android:gravity="bottom|left"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/phonenumber"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textColor="@color/Black"/>
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="10dp"/>
+
+        <EditText
+            android:id="@+id/joinPhonenumberEt"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:hint="@string/phonenumber"
+            android:inputType="number"
+            android:singleLine="true"
+            android:textColor="@color/Black">
+
+        </EditText>
+
+
+        <EditText
+            android:id="@+id/joinNameEt"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/name"
+            android:maxLength="32"
+            android:singleLine="true"
+            android:textColor="@color/Black"
+            android:visibility="gone">
+
+            <requestFocus/>
+
+        </EditText>
+
+        <EditText
+            android:id="@+id/joinNicknameEt"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/nickname"
+            android:maxLength="32"
+            android:singleLine="true"
+            android:textColor="@color/Black">
+
+        </EditText>
+
+        <EditText
+            android:id="@+id/joinPasswordEt"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/password"
+            android:inputType="textPassword"
+            android:singleLine="true"
+            android:textColor="@color/Black">
+
+        </EditText>
+
+
+        <EditText
+            android:id="@+id/joinPasswordVerifyEt"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/passwordverify"
+            android:inputType="textPassword"
+            android:singleLine="true"
+            android:textColor="@color/Black">
+
+        </EditText>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="23dp"/>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            >
+
+            <CheckBox
+                android:id="@+id/joinAgreementCb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:checked="true"
+                android:clickable="true"
+                android:enabled="false"
+                android:textColor="@color/Black"
+                android:visibility="gone"/>
+
+            <TextView
+                android:id="@+id/joinAgreementBt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/personalAgreement"
+                android:textColor="@color/Blue"
+                android:textSize="18dp"/>
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="23dp"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="45dp"
+        android:background="@color/White"
+        android:gravity="center">
+
+        <Button
+            android:id="@+id/joinCancelBt"
+            android:layout_width="85dp"
+            android:layout_height="45dp"
+            android:background="@drawable/xml_btn_cancel"
+            android:text="@string/btn_cancel"
+            android:textAppearance="?android:attr/textAppearanceLargeInverse"
+            android:textColor="@color/White"/>
+
+        <View
+            android:layout_width="12dp"
+            android:layout_height="wrap_content"/>
+
+        <Button
+            android:id="@+id/joinRegisterBt"
+            android:layout_width="85dp"
+            android:layout_height="45dp"
+            android:background="@drawable/xml_btn_ok"
+            android:text="@string/btn_ok"
+            android:textAppearance="?android:attr/textAppearanceLargeInverse"
+            android:textColor="@color/White"/>
+
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="15dp"
+        android:background="@drawable/popup_tail"
+        android:orientation="vertical">
+
+    </LinearLayout>
+
+</LinearLayout>

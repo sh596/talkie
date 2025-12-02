@@ -1,0 +1,1616 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:weightSum="1230">
+
+        <LinearLayout
+            android:id="@+id/layoutTitle"
+            android:layout_width="fill_parent"
+            android:layout_height="0px"
+            android:layout_weight="100"
+            android:background="@color/Black"
+            android:clickable="true"
+            android:orientation="horizontal"
+            android:weightSum="800">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="40"/>
+
+            <LinearLayout
+                android:layout_width="0px"
+                android:layout_height="fill_parent"
+                android:layout_weight="100"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:weightSum="100">
+
+                <View
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="15"/>
+
+                <ImageButton
+                    android:id="@+id/prefHomeIb"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_margin="5dp"
+                    android:layout_weight="80"
+                    android:background="@drawable/xml_btn_home"/>
+
+                <View
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="5"/>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0px"
+                android:layout_height="fill_parent"
+                android:layout_weight="60"/>
+
+            <LinearLayout
+                android:layout_width="0px"
+                android:layout_height="fill_parent"
+                android:layout_weight="400"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/tvTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="marquee"
+                    android:focusable="true"
+                    android:focusableInTouchMode="true"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:scrollHorizontally="true"
+                    android:singleLine="true"
+                    android:text="@string/pref_title"
+                    android:textAppearance="?android:attr/textAppearanceLarge"
+                    android:textColor="#FFFFFFFF"
+                    android:textStyle="bold"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0px"
+                android:layout_height="fill_parent"
+                android:layout_weight="60"
+                android:gravity="right|center_vertical"
+                android:orientation="vertical">
+
+                <ImageButton
+                    android:id="@+id/btnHelp"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginBottom="5dp"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginTop="5dp"
+                    android:background="@color/Yellow"
+                    android:visibility="invisible"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0px"
+                android:layout_height="fill_parent"
+                android:layout_weight="100"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="15"/>
+
+                <ImageButton
+                    android:id="@+id/prefCloseIb"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_margin="5dp"
+                    android:layout_weight="80"
+                    android:background="@drawable/xml_btn_back"
+                    android:contentDescription="뒤로가기"
+                    android:visibility="visible"/>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="5"/>
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="40"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1130"
+            android:background="@color/Black">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="20"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="760"
+                android:background="@color/Black"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="10">
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="24">
+
+                    <ImageView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="760"
+                        android:background="@drawable/bg_top"/>
+                </LinearLayout>
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1022"
+                    android:background="@color/bgBrightBlue">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="200dp"
+                            android:background="@color/bgBrightBlue"
+                            android:gravity="center"
+                            android:weightSum="760">
+
+                            <ImageView
+                                android:id="@+id/prefPhoto"
+                                android:layout_width="200dp"
+                                android:layout_height="200dp"
+                                android:background="@drawable/img_empty_myphoto"
+                                android:scaleType="fitXY"
+                                android:src="@drawable/img_frame"/>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:background="@color/bgBrightBlue">
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="40dp"
+                            android:background="@color/bgBrightBlue"
+                            android:gravity="center"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/prefPhotoBt"
+                                android:layout_width="115dp"
+                                android:layout_height="40dp"
+                                android:textSize="16dp"
+                                android:background="@drawable/xml_btn_picture_edit"
+                                android:gravity="right|center_vertical"
+                                android:paddingRight="10dp"
+                                android:text="@string/pref_photoSetting"
+                                android:textAppearance="?android:attr/textAppearanceMedium"
+
+                                android:textColor="@color/Black"/>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="2dp"
+                            android:background="@color/bgBrightBlue"
+                            android:orientation="vertical">
+                        </View>
+
+
+                        <!-- nickname -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:singleLine="true"
+                                    android:text="@string/nickname"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+                                <TextView
+                                    android:id="@+id/prefNicknameTv"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:singleLine="true"
+                                    android:text="nickname"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <Button
+                                    android:id="@+id/prefNicknameBt"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_edit"
+                                    android:textSize="16dp"
+                                    android:text="@string/btn_modify"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    />
+                            </LinearLayout>
+                        </LinearLayout>
+
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:visibility="gone"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_ptt_button"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:id="@+id/prefPttToggleTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="false"
+                                    android:textSize="22dp"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_tts"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefTtsTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_ptt_volume"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:weightSum="380">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/icon_volume"/>
+
+                            <SeekBar
+                                android:id="@+id/prefTtsVolumeSeek"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:indeterminate="false"
+                                android:max="10"
+                                android:paddingRight="40dp"
+                                android:progress="5"
+                                android:progressDrawable="@drawable/xml_seekbar_progress"
+                                android:thumb="@drawable/btn_volume_30px"/>
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_call_beep_start"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefBeepTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_ptt_volume"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:weightSum="380">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/icon_volume"/>
+
+                            <SeekBar
+                                android:id="@+id/prefBeepStartVolumeSeek"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:indeterminate="false"
+                                android:max="10"
+                                android:paddingRight="40dp"
+                                android:progress="5"
+                                android:progressDrawable="@drawable/xml_seekbar_progress"
+                                android:thumb="@drawable/btn_volume_30px"/>
+
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_start_notification_select"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <Button
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefSelectStartSound"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_edit"
+                                    android:text="@string/btn_select"
+                                    android:textAppearance="?android:attr/textAppearanceButton"/>
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_call_beep_stop"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefBeepStopTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_ptt_volume"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:weightSum="380">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/icon_volume"/>
+
+                            <SeekBar
+                                android:id="@+id/prefBeepFinishVolumeSeek"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:indeterminate="false"
+                                android:max="10"
+                                android:paddingRight="40dp"
+                                android:progress="5"
+                                android:progressDrawable="@drawable/xml_seekbar_progress"
+                                android:thumb="@drawable/btn_volume_30px"/>
+
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_finish_notification_select"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <Button
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefSelectFinishSound"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_edit"
+                                    android:text="@string/btn_select"
+                                    android:textAppearance="?android:attr/textAppearanceButton"/>
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/use_Join_channel_tts"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefUseJoinChannelTTSTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/useVoiceCallVolume"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <RadioButton
+                                    android:id="@+id/prefVoiceCallVolumeTb"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="32dp"
+                                    android:layout_margin="12dp"
+                                    android:button="@drawable/radio_circle_selector"
+                                    android:buttonTint="@color/White"
+
+                                    />
+                                <!--<ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefMediaVolumeTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>-->
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/useMediaVolume"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <RadioButton
+                                    android:id="@+id/prefMediaVolumeTb"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_margin="12dp"
+                                    android:button="@drawable/radio_circle_selector"
+                                    android:buttonTint="@color/White"
+                                    />
+                                <!--<ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefMediaVolumeTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>-->
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="64dp"
+                            android:visibility="gone"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="음성 인식 사용"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="음성 명령어 : PTT"
+                                    android:textSize="16sp"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefUseVoicePttTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="볼륨 버튼 PTT 사용"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefVolumePttTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical"
+                            android:visibility="visible">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_floating_btn"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefFloating"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical"
+                            android:visibility="visible">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_mySpeed"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefMySpeedTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:visibility="gone"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_memberPhoto"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefPhotoAnimationTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <!-- 위치정보 -->
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_location"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefLocationTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:paddingLeft="20dp"
+                            android:paddingRight="20dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="위치정보를 켜면 채널 멤버들에게 내 위치가 표시됩니다"/>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_memberchannel"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefMemberChannelTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_ble"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <Button
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefBLEBt"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_edit"
+                                    android:text="@string/btn_connect"
+                                    android:textAppearance="?android:attr/textAppearanceButton"/>
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_notice"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <Button
+                                    android:id="@+id/prefNoticeBt"
+                                    android:textSize="16dp"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_edit"
+                                    android:text="@string/btn_show"
+                                    android:textAppearance="?android:attr/textAppearanceButton"/>
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_question"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <Button
+                                    android:id="@+id/prefQuestionBt"
+                                    android:textSize="16dp"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_edit"
+                                    android:text="@string/btn_show"
+                                    android:textAppearance="?android:attr/textAppearanceButton"/>
+
+                                />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_personalAgreement"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <Button
+                                    android:id="@+id/prefPeraonalAgreementBt"
+                                    android:textSize="16dp"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_edit"
+                                    android:text="@string/btn_show"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_language"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <Button
+                                    android:id="@+id/prefLanguageBt"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_edit"
+                                    android:text="@string/btn_show"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="1"
+                                    android:text="@string/pref_version"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+                                <TextView
+                                    android:id="@+id/prefVersionTv"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    android:maxLines="1"
+                                    android:text=""
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+
+                    </LinearLayout>
+
+                </ScrollView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="24"
+                    android:background="@drawable/bg_bottom"
+                    android:orientation="vertical">
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="40"
+                    android:orientation="vertical">
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="20"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+</RelativeLayout>

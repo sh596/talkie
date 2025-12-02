@@ -1,0 +1,29 @@
+obj/local/armeabi/objs/lame/psymodel.o: jni/lame/psymodel.c \
+ jni/lame/config.h jni/lame/lame.h jni/lame/machine.h jni/lame/version.h \
+ jni/lame/encoder.h jni/lame/util.h jni/lame/l3side.h jni/lame/id3tag.h \
+ jni/lame/psymodel.h jni/lame/lame_global_flags.h jni/lame/fft.h \
+ jni/lame/lame-analysis.h
+
+jni/lame/config.h:
+
+jni/lame/lame.h:
+
+jni/lame/machine.h:
+
+jni/lame/version.h:
+
+jni/lame/encoder.h:
+
+jni/lame/util.h:
+
+jni/lame/l3side.h:
+
+jni/lame/id3tag.h:
+
+jni/lame/psymodel.h:
+
+jni/lame/lame_global_flags.h:
+
+jni/lame/fft.h:
+
+jni/lame/lame-analysis.h:

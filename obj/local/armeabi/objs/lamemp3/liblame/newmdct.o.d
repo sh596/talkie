@@ -1,0 +1,26 @@
+D:/AndroidStudioProjects/SmartWalkieTalkie/obj/local/armeabi/objs/lamemp3/liblame/newmdct.o: \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/newmdct.c \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/lame.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/machine.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/version.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/encoder.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/util.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/l3side.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/id3tag.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/newmdct.h
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/lame.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/machine.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/version.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/encoder.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/util.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/l3side.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/id3tag.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/newmdct.h:

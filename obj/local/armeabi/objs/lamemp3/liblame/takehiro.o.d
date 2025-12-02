@@ -1,0 +1,29 @@
+D:/AndroidStudioProjects/SmartWalkieTalkie/obj/local/armeabi/objs/lamemp3/liblame/takehiro.o: \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/takehiro.c \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/lame.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/machine.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/version.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/encoder.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/util.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/l3side.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/id3tag.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/quantize_pvt.h \
+ D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/tables.h
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/lame.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/machine.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/version.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/encoder.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/util.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/l3side.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/id3tag.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/quantize_pvt.h:
+
+D:/AndroidStudioProjects/SmartWalkieTalkie/jni/liblame-jni/liblame/tables.h:

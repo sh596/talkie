@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@drawable/popup_title"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/CreateChannel"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:textStyle="bold"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/White"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="250dp"
+            android:layout_height="35dp"
+            android:gravity="bottom|left"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/phonenumber"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textColor="@color/Black"/>
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="10dp"/>
+
+        <EditText
+            android:id="@+id/ccNumber"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/ChannelNumber"
+            android:inputType="number"
+            android:maxLength="24"
+            android:singleLine="true"
+            android:textColor="@color/Black">
+
+            <requestFocus/>
+
+        </EditText>
+
+
+        <EditText
+            android:id="@+id/ccTitle"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/ChannelTitle"
+            android:maxLength="32"
+            android:singleLine="true"
+            android:textColor="@color/Black">
+        </EditText>
+
+        <EditText
+            android:id="@+id/ccPassword"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/ChannelPassword"
+            android:singleLine="true"
+            android:textColor="@color/Black">
+
+        </EditText>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="23dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:gravity="left"
+            android:text="@string/cc3daysTxt"
+            android:textColor="@color/Black"
+            />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="23dp"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="45dp"
+        android:background="@color/White"
+        android:gravity="center">
+
+        <Button
+            android:id="@+id/ccCancelBt"
+            android:layout_width="85dp"
+            android:layout_height="45dp"
+            android:background="@drawable/xml_btn_cancel"
+            android:text="@string/btn_cancel"
+            android:textAppearance="?android:attr/textAppearanceLargeInverse"
+            android:textColor="@color/White"/>
+
+        <View
+            android:layout_width="12dp"
+            android:layout_height="wrap_content"/>
+
+        <Button
+            android:id="@+id/ccOkBt"
+            android:layout_width="85dp"
+            android:layout_height="45dp"
+            android:background="@drawable/xml_btn_ok"
+            android:text="@string/btn_ok"
+            android:textAppearance="?android:attr/textAppearanceLargeInverse"
+            android:textColor="@color/White"/>
+
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="15dp"
+        android:background="@drawable/popup_tail"
+        android:orientation="vertical">
+
+    </LinearLayout>
+
+</LinearLayout>

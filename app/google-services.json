@@ -1,0 +1,73 @@
+{
+  "project_info": {
+    "project_number": "522301690163",
+    "firebase_url": "https://smartel-walkietalkie.firebaseio.com",
+    "project_id": "smartel-walkietalkie",
+    "storage_bucket": "smartel-walkietalkie.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522301690163:android:d6ab8b216d166244",
+        "android_client_info": {
+          "package_name": "com.windnsoft.smartwalkietalkie"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "522301690163-rq0aqcsjednc7t1mp08nrt80ilo6drag.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFAAl8tElmsuJgekCrdWm0zbIxiEtH3CI"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        },
+        "appinvite_service": {
+          "status": 1,
+          "other_platform_oauth_client": []
+        },
+        "ads_service": {
+          "status": 2
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522301690163:android:29fe04fe9f8da019",
+        "android_client_info": {
+          "package_name": "com.windnsoft.smartwalkietalkie.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "522301690163-rq0aqcsjednc7t1mp08nrt80ilo6drag.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFAAl8tElmsuJgekCrdWm0zbIxiEtH3CI"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        },
+        "appinvite_service": {
+          "status": 1,
+          "other_platform_oauth_client": []
+        },
+        "ads_service": {
+          "status": 2
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

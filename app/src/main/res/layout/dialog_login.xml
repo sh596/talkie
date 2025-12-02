@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@drawable/popup_title"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/login"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:textColor="@color/White"
+            android:textStyle="bold"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/White"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="10dp"
+            android:layout_marginTop="10dp"
+            android:gravity="bottom|left">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/phonenumber"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textColor="@color/Black"/>
+
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/loginPhonenumberEt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:digits="0123456789"
+            android:hint="@string/phonenumber"
+            android:inputType="number"
+            android:singleLine="true"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:textColor="@color/Black"
+            >
+
+        </EditText>
+
+
+        <EditText
+            android:id="@+id/loginPasswordEt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/password"
+            android:inputType="textPassword"
+            android:maxLength="32"
+            android:singleLine="true"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:textColor="@color/Black"
+            >
+
+            <requestFocus/>
+        </EditText>
+
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="23dp"
+            android:visibility="gone"/>
+
+        <CheckBox
+            android:id="@+id/loginAutoLoginCb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/autologin"
+            android:textColor="@color/Black"
+            android:visibility="gone"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="23dp"/>
+
+    </LinearLayout>
+
+    <!--    <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="45dp"
+            android:background="@color/White"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/loginRegisterBt"
+                android:layout_width="160dp"
+                android:layout_height="45dp"
+                android:background="@drawable/xml_btn_default"
+                android:text="@string/join"
+                android:textColor="@color/White"/>
+
+
+        </LinearLayout>-->
+
+    <!--    <View
+            android:layout_width="match_parent"
+            android:layout_height="23dp"
+
+            android:background="@color/White"/>-->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/White"
+        android:gravity="center"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp">
+
+        <Button
+            android:id="@+id/loginRegisterBt"
+            android:layout_width="wrap_content"
+            android:layout_height="45dp"
+            android:background="@drawable/xml_btn_cancel"
+            android:paddingLeft="15dp"
+            android:paddingRight="15dp"
+            android:text="@string/btn_join"
+            android:textAppearance="?android:attr/textAppearanceLargeInverse"
+            android:textColor="@color/White"/>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
+
+        <Button
+            android:id="@+id/loginLoginBt"
+            android:layout_width="wrap_content"
+            android:layout_height="45dp"
+            android:background="@drawable/xml_btn_ok"
+            android:paddingLeft="15dp"
+            android:paddingRight="15dp"
+            android:text="@string/btn_login"
+            android:textAppearance="?android:attr/textAppearanceLargeInverse"
+            android:textColor="@color/White"/>
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="23dp"
+
+        android:background="@color/White"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@color/White"
+        android:gravity="center"
+        android:padding="5dp"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp"
+        android:text="다음 실행시부터 자동으로 로그인됩니다"
+        android:textColor="@color/Black"
+        android:textSize="18dp"/>
+
+    <TextView
+        android:id="@+id/loginAgreementBt"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@color/White"
+        android:gravity="center"
+        android:padding="5dp"
+        android:text="@string/personalAgreement"
+        android:textAppearance="@style/Base.Widget.AppCompat.Spinner.Underlined"
+        android:textColor="@color/Blue"
+        android:textSize="18dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="15dp"
+        android:background="@drawable/popup_tail"
+        android:orientation="vertical">
+
+    </LinearLayout>
+
+</LinearLayout>

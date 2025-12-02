@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="left|center"
+        android:orientation="horizontal">
+
+        <!--<LinearLayout-->
+        <!--android:layout_width="0dp"-->
+        <!--android:layout_height="match_parent"-->
+        <!--android:layout_weight="430"-->
+        <!--android:orientation="horizontal">-->
+
+
+        <TextView
+            android:id="@+id/channelsIdTxt"
+            android:layout_width="50dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:gravity="right|center"
+            android:text="Channel ID"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="@color/Blue"/>
+
+        <TextView
+            android:id="@+id/channelsTitleTxt"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:gravity="left|center"
+            android:text="Channel Name"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="@color/Black"/>
+
+        <ImageView
+            android:id="@+id/channelsLockImg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="right|center"
+            android:gravity="right|center"
+            android:src="@android:drawable/ic_lock_idle_lock"
+            android:layout_marginRight="5dp"
+            android:background="#6c8ad6"/>
+
+        <!--<LinearLayout-->
+        <!--android:layout_width="match_parent"-->
+        <!--android:layout_height="wrap_content"-->
+        <!--android:orientation="horizontal">-->
+
+        <!--</LinearLayout>-->
+        <!--</LinearLayout>-->
+
+        <!--<LinearLayout-->
+        <!--android:layout_width="wrap_content"-->
+        <!--android:layout_height="match_parent"-->
+        <!--android:layout_weight="1"-->
+        <!--android:gravity="left|center_vertical"-->
+        <!--android:orientation="vertical">-->
+
+        <!--<Button-->
+        <!--android:id="@+id/btnChanenlChange"-->
+        <!--android:layout_width="65dp"-->
+        <!--android:layout_height="33dp"-->
+        <!--android:background="@drawable/xml_btn_go" />-->
+
+        <!--</LinearLayout>-->
+
+        <!--<FrameLayout-->
+        <!--android:layout_width="0dp"-->
+        <!--android:layout_height="match_parent"-->
+        <!--android:layout_weight="20">-->
+        <!---->
+        <!--</FrameLayout>-->
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/listLine"
+        android:orientation="vertical">
+
+    </LinearLayout>
+
+</LinearLayout>

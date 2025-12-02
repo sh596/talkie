@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@drawable/popup_title"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="215dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingLeft="85dp">
+
+            <TextView
+                android:id="@+id/listsTitleTxt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/uic_title"
+                android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="85dp"
+            android:layout_height="match_parent"
+            android:gravity="left|center_vertical">
+
+            <Button
+                android:id="@+id/listsCloseBt"
+                android:layout_width="68dp"
+                android:layout_height="36dp"
+                android:background="@drawable/xml_btn_close"
+                android:text="@string/btn_close"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textColor="@color/White"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/listsListview"
+        android:layout_width="match_parent"
+        android:layout_height="250dp"
+        android:background="@color/White"
+        app:layoutManager="LinearLayoutManager"
+        tools:listitem="@layout/list_item_channels" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/popup_tail"
+        android:orientation="vertical">
+
+    </LinearLayout>
+
+</LinearLayout>

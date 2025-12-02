@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical" 
+    android:weightSum="1230" >
+    
+ 	<LinearLayout
+ 	    android:id="@+id/layoutTitle"
+ 	    android:layout_width="fill_parent"
+ 	    android:layout_height="0px"
+ 	    android:layout_weight="100"
+ 	    android:background="@color/Black"
+ 	    android:orientation="horizontal"
+ 	    android:weightSum="800" >
+
+ 		<View
+ 		    android:layout_width="0dp"
+ 		    android:layout_height="match_parent"
+ 		    android:layout_weight="40" />
+
+        <LinearLayout
+            android:layout_width="0px"
+            android:layout_height="fill_parent"
+            android:layout_weight="100"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:weightSum="100" >
+
+            <View
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="15" />
+
+            <ImageButton
+                android:id="@+id/btHomebt"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_margin="5dp"
+                android:layout_weight="80"
+                android:background="@drawable/xml_btn_home" />
+
+            <View
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="5" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0px"
+            android:layout_height="fill_parent"
+            android:layout_weight="60" />
+
+        <LinearLayout
+            android:layout_width="0px"
+            android:layout_height="fill_parent"
+            android:layout_weight="400"
+            android:gravity="center" >
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="marquee"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:text="블루투스 설정"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textColor="#FFFFFFFF"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0px"
+            android:layout_height="fill_parent"
+            android:layout_weight="60"
+            android:gravity="right|center_vertical"
+            android:orientation="vertical" >
+
+            <ImageButton
+                android:id="@+id/btnHelp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginBottom="5dp"
+                android:layout_marginLeft="10dp"
+                android:layout_marginTop="5dp"
+                android:background="@color/Yellow"
+                android:visibility="invisible" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0px"
+            android:layout_height="fill_parent"
+            android:layout_weight="100"
+            android:gravity="center"
+            android:orientation="vertical" >
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="15" />
+
+            <ImageButton
+                android:id="@+id/btClosebt"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_margin="5dp"
+                android:layout_weight="80"
+                android:contentDescription="뒤로가기"
+                android:background="@drawable/xml_btn_back" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="5" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="40" />
+    </LinearLayout>
+
+ 	<LinearLayout
+ 	    android:layout_width="match_parent"
+ 	    android:layout_height="0dp"
+ 	    android:background="@color/Black"
+ 	    android:layout_weight="1130" >
+
+ 		<View
+ 		    android:layout_width="0dp"
+ 		    android:layout_height="match_parent"
+ 		    android:layout_weight="20" />
+
+ 		<LinearLayout
+ 		    android:layout_width="0dp"
+ 		    android:layout_height="match_parent"
+ 		    android:layout_weight="760"
+ 		    android:background="@color/Black"
+ 		    android:orientation="vertical" >
+
+ 		    <LinearLayout
+ 		        android:layout_width="match_parent"
+ 		        android:layout_height="0dp"
+ 		        android:layout_weight="10" >
+ 		    </LinearLayout>
+
+ 		    <LinearLayout
+ 		        android:layout_width="match_parent"
+ 		        android:layout_height="0dp"
+ 		        android:layout_weight="24" >
+
+ 		        <ImageView
+ 		            android:layout_width="0dp"
+ 		            android:layout_height="match_parent"
+ 		            android:layout_weight="760"
+ 		            android:background="@drawable/bg_top" />
+ 		    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1032"
+        android:background="@color/bgBrightBlue"
+        android:orientation="vertical"
+        android:weightSum="1032" >
+
+        <RadioGroup
+            android:id="@+id/radioGroupBluetooths"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="300"
+            android:orientation="vertical" >
+
+            <RadioButton
+                android:id="@+id/btSeecodeRb"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_marginLeft="10dp"
+                android:layout_weight="100"
+                android:button="@drawable/xml_btn_checked_onoff"
+                android:text="시코드" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/listLine" />
+
+            <RadioButton
+                android:id="@+id/btRemoteShutterRb"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_marginLeft="10dp"
+                android:layout_weight="100"
+                android:button="@drawable/xml_btn_checked_onoff"
+                android:text="리모트셔터" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/listLine" />
+
+            <RadioButton
+                android:id="@+id/btCODAWheelRb"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:layout_marginLeft="10dp"
+                android:layout_weight="100"
+                android:button="@drawable/xml_btn_checked_onoff"
+                android:text="코다휠" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/listLine" />
+
+        </RadioGroup>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="12" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="64"
+            android:weightSum="760" >
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="80" />
+
+            <Button
+                android:id="@+id/btSetBt"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="170"
+                android:background="@drawable/xml_btn_setting02" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+ 		    <LinearLayout
+ 		        android:layout_width="match_parent"
+ 		        android:layout_height="0dp"
+ 		        android:layout_weight="24"
+ 		        android:background="@drawable/bg_bottom"
+ 		        android:orientation="vertical" >
+
+ 		    </LinearLayout>
+
+ 		    <LinearLayout
+ 		        android:layout_width="match_parent"
+ 		        android:layout_height="0dp"
+ 		        android:layout_weight="40"
+ 		        android:orientation="vertical" >
+ 		    </LinearLayout>
+ 		</LinearLayout>
+
+ 		<View
+ 		    android:layout_width="0dp"
+ 		    android:layout_height="match_parent"
+ 		    android:layout_weight="20" />
+
+ 	</LinearLayout>
+</LinearLayout>

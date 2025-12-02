@@ -1,0 +1,124 @@
+<resources>
+    <string name="app_name">T Walkie Talkie</string>
+    <string name="noti_text">T walkie talkie is running</string>
+    <string name="empty" translatable="false"></string>
+
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_ok">OK</string>
+    <string name="btn_show">Open</string>
+    <string name="btn_on">On</string>
+    <string name="btn_off">Off</string>
+    <string name="btn_modify">Edit</string>
+
+    <string name="tbus">T Bus</string>
+    <string name="exit">Quit</string>
+    <string name="channel">Channels:</string>
+    <string name="myinfo">My Info</string>
+    <string name="callerInfo">Caller Info</string>
+    <string name="UserCountInChannel">Members:</string>
+
+    <string name="earphonestate">Earphone</string>
+
+    <string name="join">Join</string>
+    <string name="phonenumber">Phone number</string>
+    <string name="password">Password (over 6 chars.)</string>
+    <string name="passwordverify">Password (confirm)</string>
+    <string name="nickname">Name (Affiliation)</string>
+    <string name="name">Name</string>
+    <string name="login">Login</string>
+    <string name="autologin">Auto Login</string>
+    <string name="confirm">OK</string>
+    <string name="phonenumberExist">Phone number already registered.\nPlease login.</string>
+    <string name="personalAgreement"><u>Privacy Policy</u></string>
+
+    <string name="pref_change_nickname">Global</string>
+    <string name="pref_change_channelNickname">By channel</string>
+
+    <string name="pref_call_beep">Radio start / stop notification volume</string>
+    <string name="pref_tts">TTS (audio output) volume</string>
+    <string name="pref_mySpeed">Show my speed</string>
+    <string name="pref_memberchannel">Show only subscribed channels</string>
+    <string name="pref_version">Version</string>
+    <string name="pref_notice">Notice</string>
+    <string name="pref_question">1: 1 contact</string>
+    <string name="pref_memberPhoto">Show photo of visitor / exit</string>
+    <string name="pref_location">Show location information</string>
+    <string name="pref_personalAgreement">Terms and Privacy Policy</string>
+    <string name="pref_language">Language setting</string>
+
+    <string name="ChannelChange">Change Channel</string>
+    <string name="CreateChannel">Create Channel</string>
+    <string name="ChannelNumber">Channel Number (over 100)</string>
+    <string name="ChannelTitle">Title</string>
+    <string name="ChannelPassword">Password</string>
+    <string name="ChannelPassword2">Password (again)</string>
+    <string name="InputAnother">Enter Another Number</string>
+
+
+    <string name="network_failure">Server connection is not smooth.</string>
+    <string name="network_error">The network connection is not smooth.</string>
+    <string name="restart_cause_network">We apologize for any inconvenience you may have experienced.\nWe are checking the server. \nPlease wait for a while and it will be reconnected.</string>
+    <string name="network_cannot_access">Unable to connect to network.</string>
+
+    <string name="publisher_offhook">Caller\'s phone.</string>
+
+    <string name="emergency">Emergency.</string>
+    <string name="call_sms">Call</string>
+    <string name="call_sms_guidance">Click OK to send the call character. Fees may apply depending on your plan.</string>
+
+    <string name="indi_conn_btn">Indivisual</string>
+    <string name="indi_dialog_title">Member List</string>
+    <string name="indi_text">Indivisual</string>
+    <string name="btn_Preferences">Pref</string>
+    <string name="btn_CreateChannel">New Ch</string>
+    <string name="btn_Indivisual">Indi</string>
+    <string name="btn_CallSms">Call</string>
+    <string name="btn_Quit">Quit</string>
+    <string name="btn_Emergency">"ER  "</string>
+    <string name="cc3daysTxt">If you do not have a channel for 3 days\n Will be deleted</string>
+    <string name="btn_close">close</string>
+    <string name="erTitle">Emergency Call</string>
+    <string name="er_text">* Use in emergency situations *\nPress OK\nAll connected members\nDuring emergency hours\nI can not do the radio.</string>
+    <string name="uic_title">Channel Member</string>
+    <string name="pref_title">Preferences</string>
+    <string name="pref_photoSetting">Setting</string>
+    <string name="chpw_title">Private channel</string>
+    <string name="chpw_password">Please enter a password.</string>
+    <string name="btn_agree">Agree</string>V
+    <string name="ppTitle">Privacy Policy</string>
+    <string name="txtNeededUpdate">Please update to the latest version.</string>
+    <string name="txtUpdate">Update</string>
+    <string name="pref_ptt_button">PTT Button Type Toggle</string>
+
+    <string name="stop_cause_mute">음성 인식이 안되어 중지되었습니다</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_join">Join</string>
+
+    <string name="txtShop" translatable="false">T 워키토키 공지사항 및 일상 생활 정보를 전달하기 위하여 85 슬라이드 어플의 도움을 받고 있습니다.\n회원 가입시 단체코드 번호 1008번을 꼭 입력하여 주셔야 공지사항 확인이 됩니다.\n광고가 포함되어 있는 점 양해 구합니다.\nT 워키토키를 사용하여 주심에 감사를 드립니다.</string>
+    <string name="pref_floating_btn" translatable="false">다른 앱 위에 플로팅 버튼 표시</string>
+    <string name="pref_ble" translatable="false">PTT 버튼 블루투스 연결</string>
+    <string name="btn_connect" translatable="false">연결</string>
+    <string name="connect">연결</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="find_ble">찾기</string>
+    <string name="btn_revert">Revert</string>
+    <string name="btn_rotate">Rotate</string>
+    <string name="msg_inquiry">Hello\nI would like to inquire about the walkie talkie app.</string>
+    <string name="btn_share">Share</string>
+    <string name="emty_channel_info">No channel information.</string>
+    <string name="title_share">Sharing apps</string>
+    <string name="msg_copy">The link has been copied.</string>
+    <string name="msg_standby">standby channel</string>
+    <string name="useMediaVolume" translatable="false">미디어 볼륨 사용</string>
+    <string name="useVoiceCallVolume" translatable="false">통화 볼륨 사용</string>
+
+    <string name="pref_call_beep_stop" translatable="false">무전 종료 알림</string>
+    <string name="pref_call_beep_start" translatable="false">무전 시작 알림</string>
+    <string name="use_Join_channel_tts" translatable="false">입장/퇴장 알림</string>
+    <string name="use_media_volume" translatable="false">미디어 볼륨 사용</string>
+    <string name="btn_select" translatable="false">선택</string>
+    <string name="pref_start_notification_select" translatable="false">무전 시작 알림음 선택</string>
+    <string name="pref_finish_notification_select" translatable="false">무전 종료 알림음 선택</string>
+
+</resources>
