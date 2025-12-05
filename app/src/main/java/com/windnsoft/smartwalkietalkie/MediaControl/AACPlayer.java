@@ -92,6 +92,7 @@ public class AACPlayer implements AudioPlayer {
                     AudioTrack.MODE_STREAM
             );
 
+
             if (newTrack.getState() != AudioTrack.STATE_INITIALIZED) {
                 WsLog.e("AudioTrack initialization failed");
                 newTrack.release();

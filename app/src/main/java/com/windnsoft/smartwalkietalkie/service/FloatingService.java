@@ -370,7 +370,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
 
             String address = "";
             if (SharedPreferencesCache.getPreference().showAddress)
-                address = LocationSpeed.getInstance().getAddress();
+//                address = LocationSpeed.getInstance().getAddress();
 //        ((TextView) getView().findViewById(R.id.tkTalkerTxt)).setText(address);
             stopPublishTimeoutHandler();
 
@@ -955,7 +955,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 }
 
                 if (SharedPreferencesCache.getPreference().showAddress) {
-                    op.address = LocationSpeed.getInstance().getAddress();
+//                    op.address = LocationSpeed.getInstance().getAddress();
 
                 }
 
@@ -1004,7 +1004,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 }
 
                 if (SharedPreferencesCache.getPreference().showAddress) {
-                    op.address = LocationSpeed.getInstance().getAddress();
+//                    op.address = LocationSpeed.getInstance().getAddress();
                 }
 
                 try {
@@ -1129,7 +1129,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
 
         String address = "";
         if (SharedPreferencesCache.getPreference().showAddress)
-            address = LocationSpeed.getInstance().getAddress();
+//            address = LocationSpeed.getInstance().getAddress();
 //        ((TextView) getView().findViewById(R.id.tkTalkerTxt)).setText(address);
         stopPublishTimeoutHandler();
 
@@ -1307,8 +1307,8 @@ public class FloatingService extends Service implements View.OnTouchListener , V
 
     void resetCallerInfoView() {
         String address = "";
-        if (SharedPreferencesCache.getPreference().showAddress)
-            address = LocationSpeed.getInstance().getAddress();
+        /*if (SharedPreferencesCache.getPreference().showAddress)
+            address = LocationSpeed.getInstance().getAddress();*/
     }
 
 

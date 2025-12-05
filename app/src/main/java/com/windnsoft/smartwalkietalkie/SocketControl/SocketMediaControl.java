@@ -127,6 +127,8 @@ public class SocketMediaControl {
 
         if (playerSocket == null) {
             playerSocket = new Socket(ip, port);
+            playerSocket.setTcpNoDelay(true);
+            playerSocket.setReceiveBufferSize(8192);
 //            playerSocket.setKeepAlive(true);
         }
 
@@ -505,11 +507,9 @@ public class SocketMediaControl {
         };
         cleanupStream.setPriority(10);
         cleanupStream.start();
-
     }
 
     static public void cleanInputStream(final InputStream inputStream) {
-        //todo cleanInputStream
         try {
             if (inputStream != null && inputStream.available() > 0) {
                 WsLog.e("== inputStream available:" + inputStream.available());
@@ -563,8 +563,10 @@ public class SocketMediaControl {
         }
         if (playerSocket == null || playerSocket.isClosed())
             startPlaySocket();
-        audioPlayer.startPlay(new BufferedInputStream(playerSocket.getInputStream()));
-
+        audioPlayer.startPlay(new BufferedInputStream(
+                playerSocket.getInputStream(),
+                2048  // 작은 버퍼로 지연 감소
+        ));
     }
 
     /**

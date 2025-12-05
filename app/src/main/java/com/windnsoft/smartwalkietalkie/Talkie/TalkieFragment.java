@@ -409,7 +409,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                     if (remain / 3 % 2 == 0) {
                         locationTxt.setText(nickname);
                     } else {
-                        locationTxt.setText(locationSpeed.getAddress());
+//                        locationTxt.setText(locationSpeed.getAddress());
                     }
                 } else {
                     locationTxt.setText(nickname);
@@ -1008,7 +1008,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                 }
 
                 if (SharedPreferencesCache.getPreference().showAddress) {
-                    op.address = LocationSpeed.getInstance().getAddress();
+//                    op.address = LocationSpeed.getInstance().getAddress();
                 }
 
                 try {
@@ -1062,7 +1062,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                 }
 
                 if (SharedPreferencesCache.getPreference().showAddress) {
-                    op.address = LocationSpeed.getInstance().getAddress();
+//                    op.address = LocationSpeed.getInstance().getAddress();
                 }
 
                 try {
@@ -1141,7 +1141,6 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                     BeepSoundOperator.getInstance().SoundPoolKeyOnPlay();
 
                 try {
-
                     if (emergencyCall) {
                         if (SharedPreferencesCache.getPreference().tts) {
 //                            socketInstence().startPlay();
@@ -1159,7 +1158,6 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                         } else {
                         }
                     }
-
                     socketInstence().startRecord();
 
 //                    socketInstence().sendOp(buildOpStr(emergencyCall ? OperaterCode.OpEmergencyCall : OperaterCode.OpPublishStarted, false));
@@ -1201,7 +1199,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
 
         String address = "";
         if (SharedPreferencesCache.getPreference().showAddress)
-            address = LocationSpeed.getInstance().getAddress();
+//            address = LocationSpeed.getInstance().getAddress();
         ((TextView) getView().findViewById(R.id.tkTalkerTxt)).setText(address);
         stopPublishTimeoutHandler();
 
@@ -1290,7 +1288,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
 
         String address = "";
         if (SharedPreferencesCache.getPreference().showAddress)
-            address = LocationSpeed.getInstance().getAddress();
+//            address = LocationSpeed.getInstance().getAddress();
         ((TextView) getView().findViewById(R.id.tkTalkerTxt)).setText(address);
         stopPublishTimeoutHandler();
 
@@ -1484,8 +1482,8 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
 
     void resetCallerInfoView() {
         String address = "";
-        if (SharedPreferencesCache.getPreference().showAddress)
-            address = LocationSpeed.getInstance().getAddress();
+        /*if (SharedPreferencesCache.getPreference().showAddress)
+            address = LocationSpeed.getInstance().getAddress();*/
         ((TextView) getView().findViewById(R.id.tkTalkerTxt)).setText(address);
         ((TextView) getView().findViewById(R.id.tkTalkerSpeedTxt)).setText("");
         getView().findViewById(R.id.tkTalkerEarphoneTxt).setVisibility(View.INVISIBLE);
@@ -1801,7 +1799,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                         }
                         if (pref.showAddress && micView.getState() != HEARING) {
                             TextView locationTxt = (TextView) getView().findViewById(R.id.tkTalkerTxt);
-                            locationTxt.setText(locationSpeed.getAddress());
+//                            locationTxt.setText(locationSpeed.getAddress());
                         }
 
                     }

@@ -1,5 +1,7 @@
 package com.windnsoft.smartwalkietalkie.Common;
 
+import static com.windnsoft.smartwalkietalkie.Common.VWorldApi.parseRoadAddress;
+
 import android.content.Context;
 import android.location.Address;
 import android.location.Geocoder;
@@ -9,6 +11,8 @@ import android.location.LocationManager;
 import android.os.Bundle;
 
 import com.windnsoft.smartwalkietalkie.General.WsLog;
+import com.windnsoft.smartwalkietalkie.Http.HttpRequest;
+import com.windnsoft.smartwalkietalkie.Http.HttpRequestParams;
 
 import java.io.IOException;
 import java.util.List;
@@ -102,51 +106,95 @@ public class LocationSpeed implements LocationListener {
     public int getSpeed() {
         return speed;
     }
+    public interface AddressCallback {
+        void onResult(String address);
+    }
+    public String getAddress(){
+        return getAddressFromAndroidGeocoder();
+    }
 
-    public String getAddress() {
+    public String getRoadAddressSync() {
+        String addressStr = "";
+
+        if (lastLocation == null) {
+            lastLocation = getLastBestLocation();
+            if (lastLocation == null) return addressStr;
+        }
+
+
+        String url = "https://api.vworld.kr/req/address"
+                + "?service=address"
+                + "&request=getAddress"
+                + "&version=2.0"
+                + "&format=json"
+                + "&crs=epsg:4326"
+                + "&type=ROAD"
+                + "&point=" + lastLocation.getLongitude() + "," + lastLocation.getLatitude()
+                + "&key="+ "25069F7E-38F7-321F-ABFF-F0ED0C06858C";
+
+        try {
+            HttpRequest req = HttpRequest.get(url);
+            int code = req.code();
+            if (code == 200) {
+                String result = parseRoadAddress(req.body());
+                if(result != null){
+                    return result;
+                }
+                return getAddressFromAndroidGeocoder();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return getAddressFromAndroidGeocoder();
+    }
+
+
+    private String getAddressFromAndroidGeocoder() {
+
         String addressStr = "";
         try {
             if (lastLocation == null) {
                 lastLocation = getLastBestLocation();
                 if (lastLocation == null) return addressStr;
             }
-            WsLog.w("lat:" + lastLocation.getLatitude() + "lng:" + lastLocation.getLongitude());
-            Geocoder gcd = new Geocoder(BaseApplication.getApplication().getBaseContext(), Locale.getDefault());
-            List<Address> addresses;
-            addresses = gcd.getFromLocation(lastLocation.getLatitude(), lastLocation.getLongitude(), 2);
-            if (addresses != null && addresses.size() > 0) {
-                int i = addresses.size() - 1;
-                Address address;
-                while (i >= 0) {
-                    address = addresses.get(i);
-                    if (address.getAddressLine(0) != null && !address.getAddressLine(0).isEmpty()) {
-                        addressStr = address.getAddressLine(0).replace(address.getCountryName(), "").trim();
-                    } else {
-                        if (address.getAdminArea() != null)
-                            addressStr += address.getAdminArea();
-                        if (address.getLocality() != null && !address.getLocality().equals(address.getAdminArea()))
-                            addressStr += " " + address.getLocality();
-                        if (address.getThoroughfare() != null && !address.getThoroughfare().equals(address.getLocality()))
-                            addressStr += " " + address.getThoroughfare();
-                        if (address.getFeatureName() != null && !address.getFeatureName().equals(address.getThoroughfare()))
-                            addressStr += " " + address.getFeatureName();
-                    }
-                    if (i > 0 && addressStr.length() < 10) {
-                        i--;
-                        continue;
-                    } else break;
-                }
-                for (Address a : addresses) {
-                    WsLog.w("address:" + a.toString());
+
+            Geocoder gcd = new Geocoder(BaseApplication.getApplication().getBaseContext(), Locale.KOREA);
+            List<Address> addresses = gcd.getFromLocation(lastLocation.getLatitude(), lastLocation.getLongitude(), 2);
+
+            if (addresses != null && !addresses.isEmpty()) {
+
+                Address address = addresses.get(0);
+
+                // 🔥 도로명 주소 우선 조합
+                String admin = address.getAdminArea();            // 서울특별시
+                String locality = address.getLocality();          // 강남구
+                String road = address.getThoroughfare();          // 테헤란로
+                String building = address.getSubThoroughfare();   // 231
+
+                StringBuilder sb = new StringBuilder();
+
+                if (admin != null) sb.append(admin).append(" ");
+                if (locality != null) sb.append(locality).append(" ");
+                if (road != null) sb.append(road).append(" ");
+                if (building != null) sb.append(building);
+
+                addressStr = sb.toString().trim();
+
+                // 만약 도로명 주소가 비어있으면 fallback
+                if (addressStr.isEmpty()) {
+                    addressStr = address.getAddressLine(0);
                 }
             }
 
-            WsLog.w("--- choosed address:" + addressStr);
         } catch (IOException e) {
             e.printStackTrace();
         }
+
         return addressStr;
+
     }
+
+
 
     public Location getLastBestLocation() {
         Location locationGPS = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
