@@ -143,7 +143,7 @@ public class AACRecorder implements AudioRecorder {
 
         AudioRecord.Builder builder = new AudioRecord.Builder()
                 .setAudioSource(
-                        useMediaVolume ? MediaRecorder.AudioSource.MIC : MediaRecorder.AudioSource.VOICE_COMMUNICATION)
+                        useMediaVolume ? MediaRecorder.AudioSource.MIC : MediaRecorder.AudioSource.VOICE_COMMUNICATION) // 핵심 포인트!
                 .setAudioFormat(new AudioFormat.Builder()
                         .setEncoding(config.auidoEncording)
                         .setSampleRate(config.samplerate)

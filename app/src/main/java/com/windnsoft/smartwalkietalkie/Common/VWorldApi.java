@@ -8,6 +8,9 @@ import com.windnsoft.smartwalkietalkie.General.WsLog;
 import com.windnsoft.smartwalkietalkie.Http.HttpRequestAsync;
 import com.windnsoft.smartwalkietalkie.Http.HttpRequestParams;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 public class VWorldApi {
 
     private static final String VWORLD_BASE_URL = "https://api.vworld.kr/req/address";
@@ -56,34 +59,46 @@ public class VWorldApi {
             }
         });
     }
-
     public static String parseRoadAddress(String json) {
-        if (json == null) return null;
-
+        if(json == null) return null;
+        WsLog.d(json);
         try {
-            // org.json 기준
-            org.json.JSONObject root = new org.json.JSONObject(json);
-            org.json.JSONObject response = root.getJSONObject("response");
+            JSONObject root = new JSONObject(json);
+            JSONObject response = root.optJSONObject("response");
+            if (response == null) return null;
 
-            String status = response.optString("status");
-            if (!"OK".equalsIgnoreCase(status)) {
-                return null;
+            JSONArray resultArray = response.optJSONArray("result");
+            if (resultArray == null) return null;
+
+            String roadAddress = null;
+            String parcelAddress = null;
+
+            for (int i = 0; i < resultArray.length(); i++) {
+                JSONObject item = resultArray.getJSONObject(i);
+                String type = item.optString("type", "");
+                String text = item.optString("text", "");
+
+                if ("road".equalsIgnoreCase(type)) {
+                    // 도로명 주소 발견!
+                    roadAddress = text;
+                } else if ("parcel".equalsIgnoreCase(type)) {
+                    parcelAddress = text;
+                }
             }
+            WsLog.d(roadAddress);
+            WsLog.d(parcelAddress);
 
-            org.json.JSONObject result = response.getJSONObject("result");
-            // 실제 필드명은 응답 한 번 찍어서 맞추기
-            // 공식 예제 기준으로는 "text"나 "structure" 안에 있음
-            String text = result.optString("text", "");
+            // 도로명 주소 우선 반환
+            if (roadAddress != null) return roadAddress;
 
-            if (text == null || text.trim().isEmpty()) {
-                return null;
-            }
-
-            return text.trim();
+            // 없으면 지번 주소 반환 (fallback)
+            return parcelAddress;
 
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
+
+
 }

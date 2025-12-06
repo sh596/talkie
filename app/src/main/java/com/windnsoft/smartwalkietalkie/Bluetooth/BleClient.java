@@ -8,6 +8,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
@@ -47,6 +49,11 @@ public class BleClient {
     private BluetoothDevice device;
     private final AtomicBoolean isRunning = new AtomicBoolean(false);
 
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private int reconnectAttempts = 0;
+    private static final int MAX_RECONNECT = 5;
+    private static final long RECONNECT_DELAY_MS = 3000L; // 3초 간격
+
     private static BleClient instance;
     public static BleClient getInstance() {
         if (instance == null) instance = new BleClient();
@@ -60,12 +67,22 @@ public class BleClient {
         if (isRunning.get()) return;
 
         isRunning.set(true);
+
+        reconnectAttempts = 0;
         if (dev == null) {
             WsLog.e("BLE: device null");
             return;
         }
         this.device = dev;
         WsLog.i("BLE: connectGatt to " + dev.getAddress());
+
+        if (gatt != null) {
+            try {
+                gatt.disconnect();
+                gatt.close();
+            } catch (Exception ignored) {}
+            gatt = null;
+        }
         gatt = dev.connectGatt(BaseApplication.getApplication(), false, gattCallback);
         dev.getAddress();
 
@@ -75,9 +92,8 @@ public class BleClient {
         editor.putString("macAddress", dev.getAddress());
         editor.apply();
     }
-
     @SuppressLint("MissingPermission")
-    public void stopBle() {
+    private void cleanupGattOnly() {
         if (gatt != null) {
             try {
                 gatt.disconnect();
@@ -85,8 +101,17 @@ public class BleClient {
             } catch (Exception ignored) {}
         }
         gatt = null;
+        WsLog.i("BLE: gatt cleaned");
+    }
+    @SuppressLint("MissingPermission")
+    public void stopBle() {
+
+
+        cleanupGattOnly();
         device = null;
         isRunning.set(false);
+
+        reconnectAttempts = 0;
         WsLog.i("BLE: stopped");
 
         Context context = BaseApplication.getApplication().getApplicationContext();
@@ -94,6 +119,42 @@ public class BleClient {
         SharedPreferences.Editor editor = prefs.edit();
         editor.putString("macAddress", "");
         editor.apply();
+    }
+    private void scheduleReconnect() {
+        if (device == null) {
+            WsLog.e("BLE: no device to reconnect");
+            return;
+        }
+
+        if (!isRunning.get()) {
+            // 사용자가 stopBle() 해서 더 이상 유지 원치 않는 상태
+            WsLog.i("BLE: isRunning == false, skip reconnect");
+            return;
+        }
+
+        if (reconnectAttempts >= MAX_RECONNECT) {
+            WsLog.e("BLE: max reconnect attempts reached");
+            // 여기서 완전히 정리할지, 조용히 포기할지 선택
+            cleanupGattOnly();
+            return;
+        }
+
+        reconnectAttempts++;
+        WsLog.i("BLE: schedule reconnect #" + reconnectAttempts);
+
+        handler.postDelayed(() -> {
+            // 딜레이 동안 사용자가 stopBle() 눌렀을 수도 있으니 다시 체크
+            if (!isRunning.get()) {
+                WsLog.i("BLE: user stopped, cancel reconnect");
+                return;
+            }
+
+            WsLog.i("BLE: trying reconnect to " + device.getAddress());
+            // 여기서 startBle()는 isRunning 중복 체크가 있으니
+            // 직접 gatt만 연결하도록 별도 메서드로 빼도 됨
+            cleanupGattOnly(); // 혹시 남아있을지 모르니 한 번 더 정리
+            gatt = device.connectGatt(BaseApplication.getApplication(), false, gattCallback);
+        }, RECONNECT_DELAY_MS);
     }
 
     public boolean isRunning() { return isRunning.get(); }
@@ -103,23 +164,42 @@ public class BleClient {
 
         @Override
         public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
-            Context context =BaseApplication.getApplication().getApplicationContext();
+            Context context = BaseApplication.getApplication().getApplicationContext();
 
             WsLog.i("BLE state=" + newState + " status=" + status);
+
             if (newState == BluetoothProfile.STATE_CONNECTED) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP){
+                // 연결 성공 → 재시도 카운트 리셋
+                reconnectAttempts = 0;
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     if (ActivityCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
                         Toast.makeText(context, "BLE 권한이 없습니다.", Toast.LENGTH_SHORT).show();
                         return;
-                    }g.requestMtu(185);
-                }
-                else if (ActivityCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                    }
+                    g.requestMtu(185);
+                } else if (ActivityCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
                     Toast.makeText(context, "BLE 권한이 없습니다.", Toast.LENGTH_SHORT).show();
                     return;
-                }g.discoverServices();
+                }
+                g.discoverServices();
+
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                stopBle();
+                WsLog.i("BLE: DISCONNECTED (status=" + status + ")");
+
+                // status == GATT_SUCCESS 이면서 사용자가 직접 disconnect를 호출한 경우도 있을 수 있음.
+                // 여기서는 isRunning 플래그로 "사용자가 계속 유지하고 싶은 상태"인지 판별.
+                cleanupGattOnly();
+
+                if (isRunning.get()) {
+                    // 우리가 유지하고 싶었는데 끊긴 경우 → 재연결 시도
+                    scheduleReconnect();
+                } else {
+                    // 이미 stopBle()가 호출된 상태라면 그냥 정리만
+                    WsLog.i("BLE: user stopped, no reconnect");
+                }
             }
+
         }
 
         @SuppressLint("MissingPermission")

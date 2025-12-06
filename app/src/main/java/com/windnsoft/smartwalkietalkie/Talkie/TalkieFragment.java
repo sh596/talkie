@@ -30,6 +30,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
 
+import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
@@ -354,6 +355,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
 
     ImageView animMemberView;
 //    SettingsContentObserver mSettingsContentObserver;
+
 
     Handler trafficHandler;
     Handler publishCountdownHandler = new Handler(new Handler.Callback() {

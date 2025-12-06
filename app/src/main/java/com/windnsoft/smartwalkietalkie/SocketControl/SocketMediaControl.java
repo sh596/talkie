@@ -68,7 +68,6 @@ public class SocketMediaControl {
         return instence;
     }
 
-
     public void setListener(OnOpeaterListener listener) {
         this.listener = listener;
 //        Lame.setOnOperaterListener(listener);
@@ -127,8 +126,6 @@ public class SocketMediaControl {
 
         if (playerSocket == null) {
             playerSocket = new Socket(ip, port);
-            playerSocket.setTcpNoDelay(true);
-            playerSocket.setReceiveBufferSize(8192);
 //            playerSocket.setKeepAlive(true);
         }
 
@@ -174,10 +171,8 @@ public class SocketMediaControl {
      * need thread
      */
     public void sendOp(String msg) throws IOException {
-        WsLog.e(chatSocket+"");
-        if (chatSocket == null){
+        if (chatSocket == null)
             startChatSocket();
-        }
         if (writer == null)
             writer = new BufferedWriter(new OutputStreamWriter(chatSocket.getOutputStream()));
         writer.write(msg);
@@ -261,11 +256,11 @@ public class SocketMediaControl {
 
     public void startOpReader() {
 //        if (operatorReader == null) {
-            operatorReader = new OperatorReader();
+        operatorReader = new OperatorReader();
 //            operatorReader.setDaemon(true);
 
-            operatorReader.setPriority(Thread.NORM_PRIORITY);
-            operatorReader.start();
+        operatorReader.setPriority(Thread.NORM_PRIORITY);
+        operatorReader.start();
 //        }
 
     }
@@ -284,7 +279,6 @@ public class SocketMediaControl {
             operatorReader.stopThread();
         }
     }
-
 
     class OperatorReader extends Thread {
         boolean isRunning;
@@ -322,7 +316,6 @@ public class SocketMediaControl {
                         reader = new BufferedReader(new InputStreamReader(chatSocket.getInputStream()));
                     }
                     String msg = reader.readLine();
-                    WsLog.d(chatSocket.getInputStream() + ":" +msg);
 
                     WsLog.d(msg);
                     if (msg == null) {
@@ -465,8 +458,8 @@ public class SocketMediaControl {
      * ! need thread
      */
     public void stopSockets() {
-//        Mp3Player.instence().releasePlayer();
-//        Mp3Recorder.instence().stopRecord();
+        Mp3Player.instence().releasePlayer();
+        Mp3Recorder.instence().stopRecord();
         try {
             if (writer != null) {
                 writer.close();
@@ -507,9 +500,11 @@ public class SocketMediaControl {
         };
         cleanupStream.setPriority(10);
         cleanupStream.start();
+
     }
 
     static public void cleanInputStream(final InputStream inputStream) {
+        //todo cleanInputStream
         try {
             if (inputStream != null && inputStream.available() > 0) {
                 WsLog.e("== inputStream available:" + inputStream.available());
@@ -563,10 +558,8 @@ public class SocketMediaControl {
         }
         if (playerSocket == null || playerSocket.isClosed())
             startPlaySocket();
-        audioPlayer.startPlay(new BufferedInputStream(
-                playerSocket.getInputStream(),
-                2048  // 작은 버퍼로 지연 감소
-        ));
+        audioPlayer.startPlay(new BufferedInputStream(playerSocket.getInputStream()));
+
     }
 
     /**

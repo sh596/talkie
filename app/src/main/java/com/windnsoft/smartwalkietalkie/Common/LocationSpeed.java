@@ -110,7 +110,7 @@ public class LocationSpeed implements LocationListener {
         void onResult(String address);
     }
     public String getAddress(){
-        return getAddressFromAndroidGeocoder();
+        return getRoadAddressSync();
     }
 
     public String getRoadAddressSync() {
@@ -128,7 +128,7 @@ public class LocationSpeed implements LocationListener {
                 + "&version=2.0"
                 + "&format=json"
                 + "&crs=epsg:4326"
-                + "&type=ROAD"
+                + "&type=both"
                 + "&point=" + lastLocation.getLongitude() + "," + lastLocation.getLatitude()
                 + "&key="+ "25069F7E-38F7-321F-ABFF-F0ED0C06858C";
 
@@ -150,48 +150,48 @@ public class LocationSpeed implements LocationListener {
 
 
     private String getAddressFromAndroidGeocoder() {
-
         String addressStr = "";
         try {
             if (lastLocation == null) {
                 lastLocation = getLastBestLocation();
                 if (lastLocation == null) return addressStr;
             }
-
-            Geocoder gcd = new Geocoder(BaseApplication.getApplication().getBaseContext(), Locale.KOREA);
-            List<Address> addresses = gcd.getFromLocation(lastLocation.getLatitude(), lastLocation.getLongitude(), 2);
-
-            if (addresses != null && !addresses.isEmpty()) {
-
-                Address address = addresses.get(0);
-
-                // 🔥 도로명 주소 우선 조합
-                String admin = address.getAdminArea();            // 서울특별시
-                String locality = address.getLocality();          // 강남구
-                String road = address.getThoroughfare();          // 테헤란로
-                String building = address.getSubThoroughfare();   // 231
-
-                StringBuilder sb = new StringBuilder();
-
-                if (admin != null) sb.append(admin).append(" ");
-                if (locality != null) sb.append(locality).append(" ");
-                if (road != null) sb.append(road).append(" ");
-                if (building != null) sb.append(building);
-
-                addressStr = sb.toString().trim();
-
-                // 만약 도로명 주소가 비어있으면 fallback
-                if (addressStr.isEmpty()) {
-                    addressStr = address.getAddressLine(0);
+            WsLog.w("lat:" + lastLocation.getLatitude() + "lng:" + lastLocation.getLongitude());
+            Geocoder gcd = new Geocoder(BaseApplication.getApplication().getBaseContext(), Locale.getDefault());
+            List<Address> addresses;
+            addresses = gcd.getFromLocation(lastLocation.getLatitude(), lastLocation.getLongitude(), 2);
+            if (addresses != null && addresses.size() > 0) {
+                int i = addresses.size() - 1;
+                Address address;
+                while (i >= 0) {
+                    address = addresses.get(i);
+                    if (address.getAddressLine(0) != null && !address.getAddressLine(0).isEmpty()) {
+                        addressStr = address.getAddressLine(0).replace(address.getCountryName(), "").trim();
+                    } else {
+                        if (address.getAdminArea() != null)
+                            addressStr += address.getAdminArea();
+                        if (address.getLocality() != null && !address.getLocality().equals(address.getAdminArea()))
+                            addressStr += " " + address.getLocality();
+                        if (address.getThoroughfare() != null && !address.getThoroughfare().equals(address.getLocality()))
+                            addressStr += " " + address.getThoroughfare();
+                        if (address.getFeatureName() != null && !address.getFeatureName().equals(address.getThoroughfare()))
+                            addressStr += " " + address.getFeatureName();
+                    }
+                    if (i > 0 && addressStr.length() < 10) {
+                        i--;
+                        continue;
+                    } else break;
+                }
+                for (Address a : addresses) {
+                    WsLog.w("address:" + a.toString());
                 }
             }
 
+            WsLog.w("--- choosed address:" + addressStr);
         } catch (IOException e) {
             e.printStackTrace();
         }
-
         return addressStr;
-
     }
 
 
