@@ -238,7 +238,7 @@ public class AACPlayer implements AudioPlayer {
         if (useMediaVolume)
             this.audioTrackVolume = 4 * volume;
         else
-            this.audioTrackVolume = 2 * volume;
+            this.audioTrackVolume = 4 * volume;
 
         AudioTrack track = audioTrackRef.get();
         if (track == null) {

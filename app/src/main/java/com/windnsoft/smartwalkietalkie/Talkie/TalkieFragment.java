@@ -241,7 +241,14 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
 
 
             TextView talkerSpeedTv = getView().findViewById(R.id.tkTalkerSpeedTxt);
-            if (talkerSpeedTv != null && spd != null) talkerSpeedTv.setText(spd);
+            if (talkerSpeedTv != null){
+                if(spd != null){
+                    talkerSpeedTv.setVisibility(View.VISIBLE);
+                    talkerSpeedTv.setText(spd);
+                }else{
+                    talkerSpeedTv.setVisibility(View.INVISIBLE);
+                }
+            }
 
 
             Button tkUsersCounterBt = getView().findViewById(R.id.tkUsersCounterBt);
