@@ -19,22 +19,19 @@ import java.nio.ByteBuffer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class AACPlayer implements AudioPlayer {
 
-    // AtomicReference로 변경 - 락 없이 안전한 참조
-    private final AtomicReference<AudioTrack> audioTrackRef = new AtomicReference<>();
+    private final Object audioTrackLock = new Object();
+    private AudioTrack audioTrack;
     public AudioTrack callAudioTrack;
-    private final AtomicReference<MediaCodec> decoderRef = new AtomicReference<>();
-    private volatile PlayerState state;  // volatile로 변경
+    private MediaCodec decoder;
+    private volatile PlayerState state;
     InputStream inputStream;
 
     float audioTrackVolume = 1;
     PlayThread playThread;
     int pcmErrorCounter = 0;
-
-    // 초기화 중인지 표시 (중복 초기화 방지)
     private volatile boolean isInitializingAudioTrack = false;
     private volatile boolean isInitializingDecoder = false;
 
@@ -51,63 +48,61 @@ public class AACPlayer implements AudioPlayer {
     }
 
     public void initAudioTrack() {
-        // 중복 초기화 방지
         if (isInitializingAudioTrack) {
             return;
         }
 
-        isInitializingAudioTrack = true;
-        try {
-            AudioTrack oldTrack = audioTrackRef.get();
-            if (oldTrack != null) {
-                try {
-                    if (oldTrack.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
-                        oldTrack.stop();
+        synchronized (audioTrackLock) {
+            isInitializingAudioTrack = true;
+            try {
+                if (audioTrack != null) {
+                    try {
+                        if (audioTrack.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
+                            audioTrack.stop();
+                        }
+                        audioTrack.release();
+                    } catch (Exception e) {
+                        WsLog.e("Error releasing old audioTrack: " + e.getMessage());
                     }
-                    oldTrack.release();
-                } catch (Exception e) {
-                    WsLog.e("Error releasing old audioTrack: " + e.getMessage());
                 }
+
+                AudioConfig config = new AudioConfig();
+                int minSize = AudioTrack.getMinBufferSize(config.samplerate, config.outChannels, config.encording);
+
+                if (minSize == AudioTrack.ERROR_BAD_VALUE || minSize == AudioTrack.ERROR) {
+                    WsLog.e("Invalid AudioTrack parameters");
+                    return;
+                }
+
+                int streamType = SharedPreferencesCache.getPreference().useMediaVolume
+                        ? AudioManager.STREAM_MUSIC
+                        : AudioManager.STREAM_VOICE_CALL;
+
+                audioTrack = new AudioTrack(
+                        streamType,
+                        config.samplerate,
+                        config.outChannels,
+                        config.encording,
+                        minSize,
+                        AudioTrack.MODE_STREAM
+                );
+
+                if (audioTrack.getState() != AudioTrack.STATE_INITIALIZED) {
+                    WsLog.e("AudioTrack initialization failed");
+                    audioTrack.release();
+                    audioTrack = null;
+                    return;
+                }
+
+                audioTrack.play();
+                setVolume(audioTrackVolume);
+
+            } catch (Exception e) {
+                WsLog.e("Exception in initAudioTrack: " + e.getMessage());
+                e.printStackTrace();
+            } finally {
+                isInitializingAudioTrack = false;
             }
-
-            AudioConfig config = new AudioConfig();
-            int minSize = AudioTrack.getMinBufferSize(config.samplerate, config.outChannels, config.encording);
-
-            if (minSize == AudioTrack.ERROR_BAD_VALUE || minSize == AudioTrack.ERROR) {
-                WsLog.e("Invalid AudioTrack parameters");
-                return;
-            }
-
-            int streamType = SharedPreferencesCache.getPreference().useMediaVolume
-                    ? AudioManager.STREAM_MUSIC
-                    : AudioManager.STREAM_VOICE_CALL;
-
-            // 버퍼 크기 최소화 (딜레이 감소)
-            AudioTrack newTrack = new AudioTrack(
-                    streamType,
-                    config.samplerate,
-                    config.outChannels,
-                    config.encording,
-                    minSize,  // 최소 버퍼만 사용
-                    AudioTrack.MODE_STREAM
-            );
-
-
-            if (newTrack.getState() != AudioTrack.STATE_INITIALIZED) {
-                WsLog.e("AudioTrack initialization failed");
-                newTrack.release();
-                return;
-            }
-
-            newTrack.play();
-            audioTrackRef.set(newTrack);
-            setVolume(audioTrackVolume);
-
-        } catch (Exception e) {
-            WsLog.e("Exception in initAudioTrack: " + e.getMessage());
-            e.printStackTrace();
-        } finally {
-            isInitializingAudioTrack = false;
         }
     }
 
@@ -118,14 +113,13 @@ public class AACPlayer implements AudioPlayer {
 
         isInitializingDecoder = true;
         try {
-            MediaCodec oldDecoder = decoderRef.get();
-            if (oldDecoder != null) {
+            if (decoder != null) {
                 try {
-                    oldDecoder.stop();
+                    decoder.stop();
                 } catch (Exception e) {
                     // Ignore
                 }
-                oldDecoder.release();
+                decoder.release();
             }
 
             AACConfig config = new AACConfig();
@@ -137,12 +131,10 @@ public class AACPlayer implements AudioPlayer {
             }
 
             format.setInteger(MediaFormat.KEY_IS_ADTS, 0);
-            // 낮은 지연시간 모드 활성화
-            format.setInteger(MediaFormat.KEY_PRIORITY, 0);  // 최고 우선순위
+            format.setInteger(MediaFormat.KEY_PRIORITY, 0);
 
-            MediaCodec newDecoder = MediaCodec.createDecoderByType(config.mime);
-            newDecoder.configure(format, null, null, 0);
-            decoderRef.set(newDecoder);
+            decoder = MediaCodec.createDecoderByType(config.mime);
+            decoder.configure(format, null, null, 0);
 
             return true;
         } catch (Exception e) {
@@ -199,9 +191,10 @@ public class AACPlayer implements AudioPlayer {
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
-                AudioTrack track = audioTrackRef.get();
-                if (track != null) {
-                    WsLog.i("///audiotrack state:" + track.getState());
+                synchronized (audioTrackLock) {
+                    if (audioTrack != null) {
+                        WsLog.i("///audiotrack state:" + audioTrack.getState());
+                    }
                 }
             }
         }.start();
@@ -209,17 +202,18 @@ public class AACPlayer implements AudioPlayer {
 
     public void writePCMData(short[] pcmData, int amountToRead) {
         if (pcmData != null && amountToRead > 0 && isPlaying()) {
-            AudioTrack track = audioTrackRef.get();
-            if (track != null) {
-                try {
-                    if (track.getState() == AudioTrack.STATE_INITIALIZED) {
-                        int written = track.write(pcmData, 0, amountToRead);
-                        if (written < 0) {
-                            WsLog.e("AudioTrack write error: " + written);
+            synchronized (audioTrackLock) {
+                if (audioTrack != null) {
+                    try {
+                        if (audioTrack.getState() == AudioTrack.STATE_INITIALIZED) {
+                            int written = audioTrack.write(pcmData, 0, amountToRead);
+                            if (written < 0) {
+                                WsLog.e("AudioTrack write error: " + written);
+                            }
                         }
+                    } catch (Exception e) {
+                        WsLog.e("Exception in writePCMData: " + e.getMessage());
                     }
-                } catch (Exception e) {
-                    WsLog.e("Exception in writePCMData: " + e.getMessage());
                 }
             }
         }
@@ -234,132 +228,128 @@ public class AACPlayer implements AudioPlayer {
     }
 
     public void setVolume(float volume) {
-        boolean useMediaVolume = SharedPreferencesCache.getPreference().useMediaVolume;
-        if (useMediaVolume)
-            this.audioTrackVolume = 4 * volume;
-        else
-            this.audioTrackVolume = 4 * volume;
+        synchronized (audioTrackLock) {
+            boolean useMediaVolume = SharedPreferencesCache.getPreference().useMediaVolume;
+            if (useMediaVolume)
+                this.audioTrackVolume = 10 * volume;
+            else
+                this.audioTrackVolume = 10 * volume;
 
-        AudioTrack track = audioTrackRef.get();
-        if (track == null) {
-            initAudioTrack();
-        } else {
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    track.setVolume(audioTrackVolume);
-                } else {
-                    track.setStereoVolume(audioTrackVolume, audioTrackVolume);
+            if (audioTrack == null) {
+                initAudioTrack();
+            } else {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        audioTrack.setVolume(audioTrackVolume);
+                    } else {
+                        audioTrack.setStereoVolume(audioTrackVolume, audioTrackVolume);
+                    }
+                } catch (Exception e) {
+                    WsLog.e("Exception in setVolume: " + e.getMessage());
                 }
-            } catch (Exception e) {
-                WsLog.e("Exception in setVolume: " + e.getMessage());
             }
         }
     }
 
     public void startPlay(final InputStream inputStream) {
-        MediaCodec decoder = decoderRef.get();
-        if (decoder == null) {
-            try {
-                AACConfig config = new AACConfig();
-                int minSize = AudioTrack.getMinBufferSize(config.samplerate, config.audioOutChannels, config.auidoEncording);
-
-                initDecoder();
-                decoder = decoderRef.get();
-
+        synchronized (audioTrackLock) {
+            if (decoder == null) {
                 try {
-                    if (decoder != null) {
-                        decoder.start();
-                    }
-                } catch (IllegalStateException e) {
-                    ExecutorService executor = Executors.newSingleThreadExecutor();
-                    executor.execute(new Runnable() {
-                        @Override
-                        public void run() {
+                    initDecoder();
+                    try {
+                        if (decoder != null) {
+                            decoder.start();
+                        }
+                    } catch (IllegalStateException e) {
+                        ExecutorService executor = Executors.newSingleThreadExecutor();
+                        executor.execute(() -> {
                             try {
                                 TimeUnit.SECONDS.sleep(1);
-                                MediaCodec dec = decoderRef.get();
-                                if (dec != null) {
-                                    dec.start();
+                                if (decoder != null) {
+                                    decoder.start();
                                 }
                             } catch (Exception e1) {
                                 e1.printStackTrace();
                             }
-                        }
-                    });
+                        });
+                        e.printStackTrace();
+                    }
+                } catch (IOException e) {
                     e.printStackTrace();
                 }
-            } catch (IOException e) {
-                e.printStackTrace();
             }
-        }
 
-        if (BluetoothManager.btInstance().bBluetoothStateChanged) {
-            BluetoothManager.btInstance().bBluetoothStateChanged = false;
-            if (audioTrackRef.get() != null || playThread != null)
-                releasePlayer();
-            initAudioTrack();
-        }
+            if (BluetoothManager.btInstance().bBluetoothStateChanged) {
+                BluetoothManager.btInstance().bBluetoothStateChanged = false;
+                if (audioTrack != null || playThread != null)
+                    releasePlayer();
+                initAudioTrack();
+            }
 
-        if (playThread != null && playThread.isRunning()) {
-            if (state == PlayerState.PAUSED) {
-                playThread.resumePlay();
-                return;
-            } else {
-                AudioTrack track = audioTrackRef.get();
-                if (track != null && track.getState() == AudioTrack.STATE_INITIALIZED) {
-                    track.play();
+            if (playThread != null && playThread.isRunning()) {
+                if (state == PlayerState.PAUSED) {
+                    playThread.resumePlay();
+                    return;
+                } else {
+                    if (audioTrack != null && audioTrack.getState() == AudioTrack.STATE_INITIALIZED) {
+                        audioTrack.play();
+                    }
+                    state = PlayerState.PLAYING;
+                    return;
                 }
-                state = PlayerState.PLAYING;
-                return;
             }
+
+            this.inputStream = inputStream;
+            WsLog.w("start Player");
+
+            if (audioTrack == null) {
+                initAudioTrack();
+            } else if (audioTrack.getState() == AudioTrack.STATE_INITIALIZED) {
+                audioTrack.play();
+            }
+
+            state = PlayerState.PLAYING;
+
+            playThread = new PlayThread();
+            playThread.setPriority(Thread.MAX_PRIORITY - 1);
+            playThread.setDaemon(true);
+            playThread.start();
         }
-
-        this.inputStream = inputStream;
-        WsLog.w("start Player");
-
-        AudioTrack track = audioTrackRef.get();
-        if (track == null) {
-            initAudioTrack();
-        } else if (track.getState() == AudioTrack.STATE_INITIALIZED) {
-            track.play();
-        }
-
-        state = PlayerState.PLAYING;
-
-        playThread = new PlayThread();
-        playThread.setPriority(Thread.MAX_PRIORITY - 1);
-        playThread.setDaemon(true);
-        playThread.start();
     }
 
     public void stopPlay() {
-        state = PlayerState.STOPPED;
+        synchronized (audioTrackLock) {
+            state = PlayerState.STOPPED;
 
-        if (playThread != null) {
-            playThread.stopRun();
-            playThread = null;
-        }
-
-        AudioTrack track = audioTrackRef.get();
-        if (track != null) {
-            try {
-                if (track.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
-                    track.stop();
+            if (playThread != null) {
+                playThread.stopRun();
+                try {
+                    playThread.join(500); // Wait for thread to finish
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
                 }
-            } catch (Exception e) {
-                WsLog.e("Exception in stopPlay: " + e.getMessage());
+                playThread = null;
             }
-        }
 
-        MediaCodec decoder = decoderRef.get();
-        if (decoder != null) {
-            try {
-                decoder.stop();
-            } catch (Exception e) {
-                // Ignore
+            if (audioTrack != null) {
+                try {
+                    if (audioTrack.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
+                        audioTrack.stop();
+                    }
+                } catch (Exception e) {
+                    WsLog.e("Exception in stopPlay: " + e.getMessage());
+                }
             }
-            decoder.release();
-            decoderRef.set(null);
+
+            if (decoder != null) {
+                try {
+                    decoder.stop();
+                } catch (Exception e) {
+                    // Ignore
+                }
+                decoder.release();
+                decoder = null;
+            }
         }
     }
 
@@ -374,43 +364,52 @@ public class AACPlayer implements AudioPlayer {
 
     @Override
     public void releasePlayer() {
-        state = PlayerState.STOPPED;
+        synchronized (audioTrackLock) {
+            state = PlayerState.STOPPED;
 
-        if (playThread != null) {
-            playThread.stopRun();
-            playThread = null;
-        }
-
-        AudioTrack track = audioTrackRef.getAndSet(null);
-        if (track != null) {
-            try {
-                if (track.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
-                    track.stop();
+            if (playThread != null) {
+                playThread.stopRun();
+                try {
+                    playThread.join(500); // Wait for thread to finish
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
                 }
-                track.release();
-            } catch (Exception e) {
-                WsLog.e("Exception in releasePlayer audioTrack: " + e.getMessage());
+                playThread = null;
             }
-        }
 
-        MediaCodec decoder = decoderRef.getAndSet(null);
-        if (decoder != null) {
-            try {
-                decoder.stop();
-            } catch (Exception e) {
-                // Ignore
+            if (audioTrack != null) {
+                try {
+                    if (audioTrack.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
+                        audioTrack.stop();
+                    }
+                    audioTrack.release();
+                } catch (Exception e) {
+                    WsLog.e("Exception in releasePlayer audioTrack: " + e.getMessage());
+                }
+                audioTrack = null;
             }
-            try {
-                decoder.release();
-            } catch (Exception e) {
-                WsLog.e("Exception in releasePlayer decoder: " + e.getMessage());
+
+            if (decoder != null) {
+                try {
+                    decoder.stop();
+                } catch (Exception e) {
+                    // Ignore
+                }
+                try {
+                    decoder.release();
+                } catch (Exception e) {
+                    WsLog.e("Exception in releasePlayer decoder: " + e.getMessage());
+                }
+                decoder = null;
             }
         }
     }
 
     @Override
     public AudioTrack getPlayer() {
-        return audioTrackRef.get();
+        synchronized (audioTrackLock) {
+            return audioTrack;
+        }
     }
 
     class PlayThread extends Thread {
@@ -429,7 +428,6 @@ public class AACPlayer implements AudioPlayer {
             ByteBuffer inputBuffer;
             ByteBuffer outputBuffer;
 
-            MediaCodec decoder = decoderRef.get();
             if (decoder == null) {
                 WsLog.e("Decoder is null in PlayThread");
                 return;
@@ -439,7 +437,7 @@ public class AACPlayer implements AudioPlayer {
             outputBuffers = decoder.getOutputBuffers();
 
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
-            int timeoutUs = 0;  // 타임아웃 제거 (즉시 처리)
+            int timeoutUs = 0;
 
             isRunning = true;
 
@@ -464,7 +462,6 @@ public class AACPlayer implements AudioPlayer {
 
                     WsLog.i("recieved:" + bytesRead);
 
-                    decoder = decoderRef.get();
                     if (decoder == null) {
                         WsLog.e("Decoder became null during playback");
                         break;
@@ -502,9 +499,10 @@ public class AACPlayer implements AudioPlayer {
                             case MediaCodec.INFO_OUTPUT_FORMAT_CHANGED:
                                 MediaFormat format = decoder.getOutputFormat();
                                 WsLog.d("New format: " + format);
-                                AudioTrack track = audioTrackRef.get();
-                                if (track != null && track.getState() == AudioTrack.STATE_INITIALIZED) {
-                                    track.setPlaybackRate(format.getInteger(MediaFormat.KEY_SAMPLE_RATE));
+                                synchronized (audioTrackLock) {
+                                    if (audioTrack != null && audioTrack.getState() == AudioTrack.STATE_INITIALIZED) {
+                                        audioTrack.setPlaybackRate(format.getInteger(MediaFormat.KEY_SAMPLE_RATE));
+                                    }
                                 }
                                 break;
 
@@ -525,27 +523,25 @@ public class AACPlayer implements AudioPlayer {
                                         outputBuffer.get(chunk);
                                         outputBuffer.clear();
 
-                                        // 락 없이 빠르게 처리
-                                        AudioTrack audioTrack = audioTrackRef.get();
-                                        if (audioTrack != null && audioTrack.getState() == AudioTrack.STATE_INITIALIZED) {
-                                            try {
-                                                // *** 수정된 write 호출 ***
-                                                int written = audioTrack.write(chunk, 0, info.size, AudioTrack.WRITE_NON_BLOCKING);
+                                        synchronized (audioTrackLock) {
+                                            if (audioTrack != null && audioTrack.getState() == AudioTrack.STATE_INITIALIZED) {
+                                                try {
+                                                    int written = audioTrack.write(chunk, 0, info.size, AudioTrack.WRITE_NON_BLOCKING);
 
-                                                if (written < 0) {
-                                                    WsLog.e("AudioTrack write error: " + written);
-                                                    if (written == AudioTrack.ERROR_DEAD_OBJECT) {
-                                                        initAudioTrack();
+                                                    if (written < 0) {
+                                                        WsLog.e("AudioTrack write error: " + written);
+                                                        if (written == AudioTrack.ERROR_DEAD_OBJECT) {
+                                                            initAudioTrack();
+                                                        }
                                                     }
+                                                } catch (Exception e) {
+                                                    WsLog.e("Exception writing to audioTrack: " + e.getMessage());
                                                 }
-                                            } catch (Exception e) {
-                                                WsLog.e("Exception writing to audioTrack: " + e.getMessage());
                                             }
                                         }
                                     }
 
                                     try {
-                                        decoder = decoderRef.get();
                                         if (decoder != null) {
                                             decoder.releaseOutputBuffer(outIndex, false);
                                         }
@@ -553,7 +549,6 @@ public class AACPlayer implements AudioPlayer {
                                         e.printStackTrace();
                                     }
 
-                                    decoder = decoderRef.get();
                                     if (decoder != null) {
                                         outIndex = decoder.dequeueOutputBuffer(info, timeoutUs);
                                         WsLog.i("outIndex 2nd:" + outIndex);
@@ -573,8 +568,7 @@ public class AACPlayer implements AudioPlayer {
                 } catch (IllegalStateException e) {
                     e.printStackTrace();
                     if (isRunning) {
-                        MediaCodec dec = decoderRef.get();
-                        if (dec != null) {
+                        if (decoder != null) {
                             resetDecoder();
                         }
                     }
@@ -602,7 +596,6 @@ public class AACPlayer implements AudioPlayer {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 state = PlayerState.PAUSED;
 
-                MediaCodec decoder = decoderRef.get();
                 if (decoder != null) {
                     try {
                         decoder.reset();
@@ -610,14 +603,13 @@ public class AACPlayer implements AudioPlayer {
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-                    decoderRef.set(null);
+                    decoder = null;
                 }
 
                 try {
                     Thread.sleep(500);
                     initDecoder();
 
-                    decoder = decoderRef.get();
                     if (decoder != null) {
                         decoder.start();
                     }
@@ -638,7 +630,6 @@ public class AACPlayer implements AudioPlayer {
 
         public void clearBuffers() {
             try {
-                MediaCodec decoder = decoderRef.get();
                 if (decoder != null) {
                     decoder.flush();
                 }
@@ -651,22 +642,21 @@ public class AACPlayer implements AudioPlayer {
             state = PlayerState.PAUSED;
             clearBuffers();
 
-            AudioTrack track = audioTrackRef.get();
-            if (track != null) {
-                try {
-                    track.flush();
-                } catch (Exception e) {
-                    WsLog.e("Exception in pausePlay: " + e.getMessage());
+            synchronized (audioTrackLock) {
+                if (audioTrack != null) {
+                    try {
+                        audioTrack.flush();
+                    } catch (Exception e) {
+                        WsLog.e("Exception in pausePlay: " + e.getMessage());
+                    }
                 }
             }
         }
 
         public void resumePlay() {
             try {
-                MediaCodec decoder = decoderRef.get();
                 if (decoder == null) {
                     initDecoder();
-                    decoder = decoderRef.get();
                 }
                 if (decoder != null) {
                     decoder.start();

@@ -579,6 +579,8 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
             @Override
             public void onFail(String result) {
                 Toast.makeText(BaseApplication.getApplication().getApplicationContext(), getString(R.string.network_failure), Toast.LENGTH_LONG).show();
+                WsLog.d(result);
+                WsLog.d(file);
 
             }
 

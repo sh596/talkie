@@ -75,6 +75,7 @@ import com.windnsoft.smartwalkietalkie.Receiver.WtCallReceiver;
 import com.windnsoft.smartwalkietalkie.SocketControl.OnOpeaterListener;
 import com.windnsoft.smartwalkietalkie.SocketControl.OperaterCode;
 import com.windnsoft.smartwalkietalkie.SocketControl.OperatorEntity;
+import com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl;
 import com.windnsoft.smartwalkietalkie.Users.UserEntity;
 
 
@@ -240,7 +241,7 @@ public class TalkieService extends Service {
                 if(!enableMic) return;
                 if(state == State.TALKING){
                     enableMic =false;
-                    micDelayHandler.sendEmptyMessageDelayed(0, minMillsFinishedRecordDelay);
+//                    micDelayHandler.sendEmptyMessageDelayed(0, minMillsFinishedRecordDelay);
 
                     if (emergencyCall) stopEmergencyCall();
                     else stopPublishing();
@@ -338,7 +339,7 @@ public class TalkieService extends Service {
             joinChannel(channel);
         }
 
-        AACPlayer.instence().setVolume((float) SharedPreferencesCache.getMediaVolume() /50);
+        socketInstence().setVolume((float) SharedPreferencesCache.getMediaVolume() /100);
 
         registerReceiversLegacy();
         setupsocketInstenceInService();
@@ -465,7 +466,7 @@ public class TalkieService extends Service {
                     return;
                 }
                 if(op == null) return;
-
+                WsLog.d(op.toString());
                 switch (op.code){
                     case OperaterCode.OpUsersInfoInChannel:
                         onUsersInfoReceived(op);
@@ -839,7 +840,7 @@ public class TalkieService extends Service {
         enableMic = false;
         micDelayHandler.removeMessages(0);
         setState(State.TALKING);
-        int minMillsStartRecordDelay = 400;
+        int minMillsStartRecordDelay = 1000;
         micDelayHandler.sendEmptyMessage(1);
         micDelayHandler.sendEmptyMessageDelayed(0, minMillsStartRecordDelay);
         startForegroundWithMic("무전 통신 중", "마이크 사용 중");
@@ -882,9 +883,10 @@ public class TalkieService extends Service {
         enableMic = false;
         subscribeRemain = -1;
         subscribeTimer.removeCallbacksAndMessages(null);
+        playFinishToneIfEnabled();
+
         work.post(() -> {
             safeRun(() -> socketInstence().releasePlayer());
-            playFinishToneIfEnabled();
         });
         setState(State.WAIT);
         Intent i = createStateIntent(State.WAIT);
@@ -900,8 +902,9 @@ public class TalkieService extends Service {
         maybeStopForeground();
     }
     public void stopPublishing(){
+        playFinishToneIfEnabled();
+
         work.post(() -> safeRun(() -> {
-            playFinishToneIfEnabled();
             stopRecordHandler.sendEmptyMessageDelayed(1, 900);
 
         }));
@@ -940,21 +943,20 @@ public class TalkieService extends Service {
                 if( remain <= 0){
                     stopPublishing();
                 }else {
-                    if (remain < 55) {
-                        OperatorEntity op = new OperatorEntity();
-                        op.code = OperaterCode.OpPublishTimeRemain;
-                        op.time = remain;
-                        op.cid = GlobalVars.ChannelId;
-                        op.ear = myEar;
-                        op.blu = myBlu;
-                        if(SharedPreferencesCache.getPreference().showMySpeed){
-                            op.spd = LocationSpeed.getInstance().getSpeed()+ "";
-                        }
-                        if(SharedPreferencesCache.getPreference().showAddress){
-                            op.address= address;
-                        }
-                        socketInstence().sendOpInThread(buildOpStr(op));
+                    OperatorEntity op = new OperatorEntity();
+                    op.code = OperaterCode.OpPublishTimeRemain;
+                    op.time = remain;
+                    op.cid = GlobalVars.ChannelId;
+                    op.ear = myEar;
+                    op.blu = myBlu;
+                    if(SharedPreferencesCache.getPreference().showMySpeed){
+                        op.spd = LocationSpeed.getInstance().getSpeed()+ "";
                     }
+                    if(SharedPreferencesCache.getPreference().showAddress){
+                        op.address= address;
+                        WsLog.d(op.address);
+                    }
+                    socketInstence().sendOpInThread(buildOpStr(op));
                     if (remain <= countdownTime) {
                         if (SharedPreferencesCache.getPreference().tts)
                             TTSClass.ttsInstecne().speech(remain + "");
@@ -982,7 +984,7 @@ public class TalkieService extends Service {
                 }
 
                 if (op != null) {
-                    broadcastSubscribeRemain(State.HEARING, op, remain);
+                    broadcastSubscribeStart(State.HEARING, op, remain);
                 }
 
                 if (remain <= COUNTDOWN_TIME_SEC && remain > 0 && SharedPreferencesCache.getPreference().tts) {
@@ -995,6 +997,7 @@ public class TalkieService extends Service {
                 } else {
                     subscribeTimer.postDelayed(this, 1000);
                 }
+
             }
         },1000);
     }
@@ -1033,7 +1036,7 @@ public class TalkieService extends Service {
 
         sendLocalBroadcast(i);
     }
-    private void broadcastSubscribeRemain(State s, OperatorEntity op, int remain){
+    private void broadcastSubscribeStart(State s, OperatorEntity op, int remain){
         Intent i = createStateIntent(s);
         i.putExtra(EXTRA_REMAIN, remain);
         if(op.user != null){
@@ -1042,8 +1045,6 @@ public class TalkieService extends Service {
             if(op.address != null){
                 if(remain/3 %2 ==0){
                     i.putExtra(EXTRA_TALKER_NAME, op.user.user_nickname);
-                }else {
-                    i.putExtra(EXTRA_TALKER_ADDRESS, op.address);
                 }
             }else {
                 i.putExtra(EXTRA_TALKER_NAME, op.user.user_nickname);
@@ -1052,6 +1053,22 @@ public class TalkieService extends Service {
             if(op.spd != null){
                 i.putExtra(EXTRA_TALKER_SPEED, op.spd + " Km/h");
             }
+        }
+        if (emergencyReceived) {
+            i.putExtra(EXTRA_EMERGENCY_BLINK, remain % 2 == 0);
+        }
+
+        sendLocalBroadcast(i);
+    }
+    private void broadcastSubscribeRemain(State s, OperatorEntity op, int remain){
+        Intent i = createStateIntent(s);
+        if(op.address != null){
+            if(remain/3 %2 !=0){
+                i.putExtra(EXTRA_TALKER_ADDRESS, op.address);
+            }
+        }
+        if(op.spd != null){
+            i.putExtra(EXTRA_TALKER_SPEED, op.spd + " Km/h");
         }
         if (emergencyReceived) {
             i.putExtra(EXTRA_EMERGENCY_BLINK, remain % 2 == 0);
@@ -1300,7 +1317,7 @@ public class TalkieService extends Service {
                     }else if(GlobalVars.IntentKeySeecodeBtnRelease.equals(a)){
                         onPttEvent(MotionEvent.ACTION_UP);
                     }
-                    abortBroadcast();
+//                    abortBroadcast();
                 } catch (RuntimeException e) {
                     WsLog.e(e.toString());
                 }

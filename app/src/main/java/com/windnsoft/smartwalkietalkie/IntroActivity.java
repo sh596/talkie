@@ -36,7 +36,8 @@ import com.windnsoft.smartwalkietalkie.Users.PrivacyAgreementFragment;
 import com.windnsoft.smartwalkietalkie.service.FloatingService;
 import com.windnsoft.smartwalkietalkie.stt.WakeWordManager;
 
-import org.jsoup.Jsoup;import io.sentry.Sentry;
+import org.jsoup.Jsoup;
+import io.sentry.Sentry;
 
 
 /**
@@ -317,6 +318,16 @@ public class IntroActivity extends Activity {
                     RequestPermission);
             return;
         }
+
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                == PackageManager.PERMISSION_DENIED) {
+            Toast.makeText(this, "위치 권한을 항상 허용해주세요", Toast.LENGTH_SHORT).show();
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION},
+                    RequestPermission);
+            return;
+        }
+
         if (!Settings.canDrawOverlays(this)) {
             Intent intent = new Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,

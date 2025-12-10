@@ -228,14 +228,14 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
 
             TextView talkerTv = getView().findViewById(R.id.tkTalkerTxt);
             if (talkerTv != null) {
+                if (talkerAddress != null) {
+                    talkerTv.setText(talkerAddress);
+                }
                 if (talker != null) {
                     talkerTv.setText(talker);
                 }
                 if (myName != null) {
                     talkerTv.setText(myName);
-                }
-                if (talkerAddress != null) {
-                    talkerTv.setText(talkerAddress);
                 }
             }
 

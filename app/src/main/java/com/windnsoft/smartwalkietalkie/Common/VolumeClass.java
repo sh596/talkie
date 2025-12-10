@@ -56,7 +56,9 @@ public class VolumeClass {
                 if (fromUser) {
                     current = progress;
                     SharedPreferencesCache.setMediaVolume(current);
-                    AACPlayer.instence().setVolume((float) progress /50);
+                    if (seekBar.getMax() > 0) {
+                        AACPlayer.instence().setVolume((float) progress / seekBar.getMax());
+                    }
 
 //                    am.setStreamVolume(streamType, progress, AudioManager.FLAG_PLAY_SOUND);
                 }
