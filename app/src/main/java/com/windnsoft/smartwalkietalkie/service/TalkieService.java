@@ -782,7 +782,7 @@ public class TalkieService extends Service {
             socketInstance().clearPlayerInputStream();
 
             if (SharedPreferencesCache.getPreference().beepOnStartTalk) {
-                playBeepAsync();
+                playBeepStartAsync();
             }
 
             try {
@@ -820,13 +820,34 @@ public class TalkieService extends Service {
         }
     }
 
-    private void playBeepAsync() {
+    private void playBeepStartAsync() {
         new Thread(() -> {
             String startSound = SharedPreferencesCache.getPreference().startSound;
+            if(WtCallReceiver.isOnCall()){
+                return;
+            }
             if (startSound.equals("기본")) {
                 BeepSoundOperator.getInstance().SoundPoolKeyOnPlay();
             } else {
-                playNotificationSound(startSound, true);
+                playNotificationSound(true);
+            }
+        }).start();
+    }
+
+    private void playBeepStopAsync() {
+        new Thread(() -> {
+            PreferenceEntity preference = SharedPreferencesCache.getPreference();
+            String finishSound = preference.finishSound;
+            if(!preference.beepOnFinishTalk) {
+                return;
+            }
+            if(WtCallReceiver.isOnCall()){
+                return;
+            }
+            if (finishSound.equals("기본")) {
+                BeepSoundOperator.getInstance().SoundPoolKeyOffPlay();
+            } else {
+                playNotificationSound( false);
             }
         }).start();
     }
@@ -883,12 +904,7 @@ public class TalkieService extends Service {
         boolean playBeep = SharedPreferencesCache.getPreference().beepOnStartTalk;
 
         if (playBeep){
-            String startSound = SharedPreferencesCache.getPreference().startSound;
-            if(startSound.equals("기본")){
-                BeepSoundOperator.getInstance().SoundPoolKeyOnPlay();
-            }else {
-                playNotificationSound(startSound,true);
-            }
+            playBeepStartAsync();
         }
 
         // [핵심 수정] 비프음이 있으면 딜레이를 주어 소리가 묻히지 않게 함
@@ -916,7 +932,7 @@ public class TalkieService extends Service {
         enableMic = false;
         subscribeRemain = -1;
         subscribeTimer.removeCallbacksAndMessages(null);
-        playFinishToneIfEnabled();
+        playBeepStopAsync();
 
         work.post(() -> {
             safeRun(() -> socketInstance().releasePlayer());
@@ -935,7 +951,7 @@ public class TalkieService extends Service {
         maybeStopForeground();
     }
     public void stopPublishing(){
-        playFinishToneIfEnabled();
+        playBeepStopAsync();
 
         work.post(() -> safeRun(() -> {
             stopRecordHandler.sendEmptyMessageDelayed(1, 900);
@@ -1551,7 +1567,7 @@ public class TalkieService extends Service {
         if ("기본".equals(pref.finishSound)) {
             BeepSoundOperator.getInstance().SoundPoolKeyOffPlay();
         } else {
-            playNotificationSound(pref.finishSound, false);
+            playNotificationSound(false);
         }
     }
 
@@ -1745,7 +1761,7 @@ public class TalkieService extends Service {
     }
 
 
-    private void playNotificationSound(String sound, boolean isStart){
+    private void playNotificationSound(boolean isStart){
         if(isStart){
             if(GlobalVars.startSoundUri != null){
                 BeepSoundOperator.getInstance().SoundPoolKeyOnPlayById(this, GlobalVars.startSoundUri);

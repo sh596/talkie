@@ -209,7 +209,9 @@ public class LoginFragment extends DialogFragment implements View.OnClickListene
 
     @Override
     public void onDismiss(DialogInterface dialog) {
-        onDismissListener.onDismiss(dialog);
+        if (onDismissListener != null) {
+            onDismissListener.onDismiss(dialog);
+        }
         super.onDismiss(dialog);
     }
 
