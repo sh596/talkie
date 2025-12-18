@@ -8,6 +8,7 @@ import android.media.AudioRecord;
 import android.media.MediaCodec;
 import android.media.MediaFormat;
 import android.media.MediaRecorder;
+import android.media.audiofx.AcousticEchoCanceler;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Process;
@@ -142,8 +143,7 @@ public class AACRecorder implements AudioRecorder {
         boolean useMediaVolume = SharedPreferencesCache.getPreference().useMediaVolume;
 
         AudioRecord.Builder builder = new AudioRecord.Builder()
-                .setAudioSource(
-                        useMediaVolume ? MediaRecorder.AudioSource.MIC : MediaRecorder.AudioSource.VOICE_COMMUNICATION) // 핵심 포인트!
+                .setAudioSource(MediaRecorder.AudioSource.MIC)
                 .setAudioFormat(new AudioFormat.Builder()
                         .setEncoding(config.auidoEncording)
                         .setSampleRate(config.samplerate)
@@ -160,7 +160,6 @@ public class AACRecorder implements AudioRecorder {
         }
 
         audioRecord = builder.build();
-
         try {
             audioRecord.startRecording();
         } catch (IllegalStateException e) {

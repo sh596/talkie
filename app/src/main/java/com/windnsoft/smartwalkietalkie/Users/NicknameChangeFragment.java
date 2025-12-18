@@ -143,7 +143,7 @@ public class NicknameChangeFragment extends DialogFragment implements View.OnCli
                             new Thread() {
                                 public void run() {
                                     try {
-                                        SocketMediaControl.socketInstence().sendUserInfo();
+                                        SocketMediaControl.socketInstance().sendUserInfo();
                                     } catch (IOException e) {
                                         e.printStackTrace();
                                     }

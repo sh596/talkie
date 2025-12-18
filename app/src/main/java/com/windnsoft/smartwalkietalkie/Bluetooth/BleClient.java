@@ -162,6 +162,7 @@ public class BleClient {
     // ========== GATT 콜백 ==========
     private final BluetoothGattCallback gattCallback = new BluetoothGattCallback() {
 
+        @SuppressLint("MissingPermission")
         @Override
         public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
             Context context = BaseApplication.getApplication().getApplicationContext();
@@ -171,7 +172,16 @@ public class BleClient {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 // 연결 성공 → 재시도 카운트 리셋
                 reconnectAttempts = 0;
-
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    BluetoothDevice device = g.getDevice();
+                    if (device != null) {
+                        String deviceName = device.getName();
+                        if (deviceName == null || deviceName.isEmpty()) {
+                            deviceName = device.getAddress();
+                        }
+                        Toast.makeText(context, deviceName + "에 연결되었습니다.", Toast.LENGTH_SHORT).show();
+                    }
+                });
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     if (ActivityCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
                         Toast.makeText(context, "BLE 권한이 없습니다.", Toast.LENGTH_SHORT).show();

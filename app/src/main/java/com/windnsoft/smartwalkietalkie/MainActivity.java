@@ -85,11 +85,6 @@ import static com.windnsoft.smartwalkietalkie.Http.HttpRequestAsync.TAG;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeForbidden;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeOk;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeSelectNone;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.EARPHONE_STATE;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.EXTRA_MY_EARPHONE;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.EXTRA_MY_EARPHONE_BT;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.myBlu;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.myEar;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;

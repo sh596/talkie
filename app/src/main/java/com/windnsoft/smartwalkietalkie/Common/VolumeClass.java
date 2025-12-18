@@ -2,12 +2,15 @@ package com.windnsoft.smartwalkietalkie.Common;
 
 import android.content.Context;
 import android.media.AudioManager;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.widget.SeekBar;
 
 import com.windnsoft.smartwalkietalkie.Bluetooth.BluetoothManager;
 import com.windnsoft.smartwalkietalkie.General.WsLog;
 import com.windnsoft.smartwalkietalkie.MediaControl.AACPlayer;
+
+import java.lang.ref.WeakReference;
 
 /**
  * Created by Windn(Windnsoft@gmail.com) on 2018.
@@ -23,16 +26,17 @@ public class VolumeClass {
 
     private static VolumeClass instance;
 
+
     public static VolumeClass getInstance() {
         if (instance == null) instance = new VolumeClass();
         return instance;
     }
+    private int streamType = AudioManager.STREAM_VOICE_CALL;
 
     public void setup(Context context, SeekBar volumeSeekBar) {
         this.volumeSeekBar = volumeSeekBar;
 
         am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        final int streamType;
 
         if (SharedPreferencesCache.getPreference().useMediaVolume) {
             streamType = AudioManager.STREAM_VOICE_CALL;

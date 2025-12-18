@@ -1,7 +1,11 @@
 package com.windnsoft.smartwalkietalkie.service;
 
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.ACTION_STATE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_STATE;
+
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.ForegroundServiceStartNotAllowedException;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -13,6 +17,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
+import android.content.pm.ServiceInfo;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.IBinder;
@@ -21,10 +26,12 @@ import android.view.MotionEvent;
 import android.widget.RemoteViews;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 
+import com.windnsoft.smartwalkietalkie.General.WsLog;
 import com.windnsoft.smartwalkietalkie.MainActivity;
 import com.windnsoft.smartwalkietalkie.R;
 
@@ -55,7 +62,7 @@ public class ForegroundNotiService extends Service {
             if(customView == null) return;
             if(notification == null) return;
 
-            socketState = intent.getStringExtra(TalkieService.EXTRA_STATE);
+            socketState = intent.getStringExtra(EXTRA_STATE);
 
             if ("TALKING".equals(socketState)) {
                 customView.setImageViewResource(R.id.ivTalk, R.drawable.mike_talking_floating);
@@ -72,9 +79,26 @@ public class ForegroundNotiService extends Service {
         }
     };
 
+    @RequiresApi(api = Build.VERSION_CODES.S)
     private void showCustomNotification() {
         Notification notification = getNotification();
         if(notification != null) {
+            try {
+                // Android 14 (UPSIDE_DOWN_CAKE) 이상 대응
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    // 타입 명시 필요
+                    startForeground(NOTIFY_ID, notification,
+                            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+                } else {
+                    startForeground(NOTIFY_ID, notification);
+                }
+            } catch (ForegroundServiceStartNotAllowedException e) {
+                // Android 12+ (API 31+) 예외: 백그라운드에서 FGS 시작 불가
+                WsLog.e("백그라운드 상태라 마이크 서비스 시작 불가"+e);
+                stopSelf();
+            } catch (SecurityException e) {
+                WsLog.e("FGS 시작 중 보안 예외 발생"+e);
+            }
             startForeground(NOTIFY_ID, notification);
         }
     }
@@ -185,7 +209,7 @@ public class ForegroundNotiService extends Service {
         showCustomNotification();
 
         LocalBroadcastManager.getInstance(this)
-                .registerReceiver(stateReceiver, new IntentFilter(TalkieService.ACTION_STATE));
+                .registerReceiver(stateReceiver, new IntentFilter(ACTION_STATE));
 
         if (Build.VERSION.SDK_INT >= 34) {
             registerReceiver(clickReceiver, new IntentFilter(ACTION_TALK_CLICK), Context.RECEIVER_NOT_EXPORTED);

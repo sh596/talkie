@@ -215,7 +215,6 @@ public class IntroActivity extends Activity {
 
     void checkPermission() {
 
-        // 0) Notification permission
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 13 이상
             if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                     == PackageManager.PERMISSION_DENIED) {

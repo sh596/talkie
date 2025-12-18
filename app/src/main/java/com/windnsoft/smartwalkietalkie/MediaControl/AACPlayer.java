@@ -4,6 +4,7 @@ import android.media.AudioManager;
 import android.media.AudioTrack;
 import android.media.MediaCodec;
 import android.media.MediaFormat;
+import android.media.audiofx.LoudnessEnhancer;
 import android.os.Build;
 import android.os.Process;
 import android.util.Log;
@@ -28,7 +29,7 @@ public class AACPlayer implements AudioPlayer {
     private MediaCodec decoder;
     private volatile PlayerState state;
     InputStream inputStream;
-
+    private LoudnessEnhancer loudnessEnhancer;
     float audioTrackVolume = 1;
     PlayThread playThread;
     int pcmErrorCounter = 0;
@@ -86,6 +87,10 @@ public class AACPlayer implements AudioPlayer {
                         minSize,
                         AudioTrack.MODE_STREAM
                 );
+                loudnessEnhancer = new LoudnessEnhancer(audioTrack.getAudioSessionId());
+                loudnessEnhancer.setTargetGain(600);
+                loudnessEnhancer.setEnabled(true);
+
 
                 if (audioTrack.getState() != AudioTrack.STATE_INITIALIZED) {
                     WsLog.e("AudioTrack initialization failed");
@@ -229,11 +234,7 @@ public class AACPlayer implements AudioPlayer {
 
     public void setVolume(float volume) {
         synchronized (audioTrackLock) {
-            boolean useMediaVolume = SharedPreferencesCache.getPreference().useMediaVolume;
-            if (useMediaVolume)
-                this.audioTrackVolume = 10 * volume;
-            else
-                this.audioTrackVolume = 10 * volume;
+            this.audioTrackVolume = volume;
 
             if (audioTrack == null) {
                 initAudioTrack();
@@ -365,6 +366,7 @@ public class AACPlayer implements AudioPlayer {
     @Override
     public void releasePlayer() {
         synchronized (audioTrackLock) {
+
             state = PlayerState.STOPPED;
 
             if (playThread != null) {
@@ -377,6 +379,16 @@ public class AACPlayer implements AudioPlayer {
                 playThread = null;
             }
 
+            if (loudnessEnhancer != null) {
+                try {
+                    loudnessEnhancer.setEnabled(false);
+                    loudnessEnhancer.release();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                } finally {
+                    loudnessEnhancer = null;
+                }
+            }
             if (audioTrack != null) {
                 try {
                     if (audioTrack.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {

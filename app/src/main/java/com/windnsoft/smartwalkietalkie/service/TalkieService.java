@@ -3,8 +3,31 @@ package com.windnsoft.smartwalkietalkie.service;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeChannelIsFull;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeOk;
 import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.buildOpStr;
-import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.socketInstence;
+import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.socketInstance;
 import static com.windnsoft.smartwalkietalkie.Util.Utils.delay;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.ACTION_STATE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.DIALOG_STATE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EARPHONE_STATE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_CHANNEL_BUTTON;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_CHANNEL_NAME;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_CHANNEL_USER_INFO;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_DIALOG_MESSAGE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_DIALOG_TYPE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_EMERGENCY_BLINK;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_INDIVIDUAL_USER_INFO;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_MY_EARPHONE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_MY_EARPHONE_BT;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_MY_NAME;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_REMAIN;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_STATE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_TALKER_ADDRESS;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_TALKER_EARPHONE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_TALKER_EARPHONE_BT;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_TALKER_NAME;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_TALKER_PICTURE;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_TALKER_SPEED;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_USER_COUNT;
+import static com.windnsoft.smartwalkietalkie.service.TalkieContract.TALKER_EARPHONE_STATE;
 import static com.windnsoft.smartwalkietalkie.service.TalkieService.DialogType.DOUBLE;
 import static com.windnsoft.smartwalkietalkie.service.TalkieService.DialogType.NORMAL;
 
@@ -34,7 +57,6 @@ import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
-import android.os.Parcelable;
 import android.os.PowerManager;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import android.util.Log;
@@ -75,7 +97,6 @@ import com.windnsoft.smartwalkietalkie.Receiver.WtCallReceiver;
 import com.windnsoft.smartwalkietalkie.SocketControl.OnOpeaterListener;
 import com.windnsoft.smartwalkietalkie.SocketControl.OperaterCode;
 import com.windnsoft.smartwalkietalkie.SocketControl.OperatorEntity;
-import com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl;
 import com.windnsoft.smartwalkietalkie.Users.UserEntity;
 
 
@@ -88,75 +109,40 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class TalkieService extends Service {
     private static final int NOTIFICATION_ID = 1;
-
-
-    public static final String EARPHONE_STATE = "talkie.EARPHONE";
-    public static final String TALKER_EARPHONE_STATE = "talkie.TALKER_EARPHONE";
-
-
-    public static final String ACTION_STATE = "talkie.STATE";
-    public static final String DIALOG_STATE = "talkie.DIALOG";
-
-    public static final String EXTRA_STATE = "state"; // WAIT/REQUEST/TALKING/HEARING
-    public static final String EXTRA_REMAIN = "remain"; // 남은 시간
-    public static final String EXTRA_USER_COUNT = "user_count"; // 남은 시간
-    public static final String EXTRA_MY_NAME    = "my_name";
-    public static final String EXTRA_TALKER_NAME    = "talker";
-    public static final String EXTRA_TALKER_ADDRESS    = "talker_address";
-    public static final String EXTRA_TALKER_SPEED   = "talker_speed";
-    public static final String EXTRA_TALKER_PICTURE = "talker_picture";
-    public static final String EXTRA_EMERGENCY_BLINK= "emergency";
-    public static final String EXTRA_CHANNEL_BUTTON   = "channel_button";
-    public static final String EXTRA_CHANNEL_NAME = "channel_name";
-    public static final String EXTRA_CHANNEL_USER_INFO = "channel_user_info";
-    public static final String EXTRA_INDIVIDUAL_USER_INFO = "individual_user_info";
-
-
     private static final String NOTI_CHANNEL_ID = "talkie";
 
-    public static final String EXTRA_MY_EARPHONE = "my_earphone"; // 내 이어폰 연결 여부(화면 아이콘용)
-    public static final String EXTRA_MY_EARPHONE_BT = "my_earphone_bt"; // 내 이어폰 연결 여부(화면 아이콘용)
-
-    public static final String EXTRA_TALKER_EARPHONE = "talker_earphone"; // 상대(토커)의 이어폰 여부
-    public static final String EXTRA_TALKER_EARPHONE_BT = "talker_earphone_bt";
-
-    public static final String EXTRA_DIALOG_MESSAGE = "dialog_message";
-    public static final String EXTRA_DIALOG_TYPE = "dialog_type";
-
     private boolean legacyReceiversRegistered = false;
+
     private AudioManager audioManager;
-
     private BroadcastReceiver micKeyBroadcastReceiver;
-
 
     private volatile boolean isDestroyed = false;
     private volatile boolean reconnecting = false;
-    private int reconnectAttempt = 0;
 
+    private int reconnectAttempt = 0;
     private static final int RECONNECT_BASE_DELAY_MS = 2000;   // 2초
     private static final int RECONNECT_MAX_DELAY_MS  = 30000;
     private static final long ADDRESS_UPDATE_INTERVAL_MS = 3000; // 3초
 
-    private static final int    NOTI_ID_PLAY    = 1002;
-    int countdownTime = 5;
+    private static final int NOTI_ID_PLAY    = 1002;
     enum ConnectionState { DISCONNECTED, CONNECTING, CONNECTED }
     private volatile ConnectionState connState = ConnectionState.DISCONNECTED;
+
+    int countdownTime = 5;
     private final IBinder binder = new LocalBinder();
     private final AtomicBoolean isScoStarting = new AtomicBoolean(false);
 
-    //접속자 리스트 오픈
     public void openUserInfo() {
-        socketInstence().sendOpInThread(buildOpStr(OperaterCode.OpUsersInfoInChannel, false));
+        socketInstance().sendOpInThread(buildOpStr(OperaterCode.OpUsersInfoInChannel, false));
     }
 
-    //개별 리스트 오픈
     public void openIndividualUser() {
-        socketInstence().sendOpInThread(buildOpStr(OperaterCode.OpIndividualUserList, true));
+        socketInstance().sendOpInThread(buildOpStr(OperaterCode.OpIndividualUserList, true));
     }
 
-    //개별 무전 요청
     public void requestIndividual(UserEntity destUser) {
         UserEntity curUser = SharedPreferencesCache.getCurrentUser();
+
         if (state == State.TALKING) {
             if (emergencyCall) {
                 stopEmergencyCall();
@@ -164,7 +150,8 @@ public class TalkieService extends Service {
                 stopPublishing();
             }
         }
-        if (socketInstence().isPlaying()){
+
+        if (socketInstance().isPlaying()){
             stopSubscribe();
         }
 
@@ -175,16 +162,15 @@ public class TalkieService extends Service {
         op.cid = cid;
         op.indiUid = destUser.id;
 
-        socketInstence().sendOpInThread(buildOpStr(op, true));
+        socketInstance().sendOpInThread(buildOpStr(op, true));
 
         if (!WtCallReceiver.isOnCall()) {
             delay(500);
             String nickname = resolveNickname();
             ttsSpeech(nickname);
-            socketInstence().pausePlayer();
+            socketInstance().pausePlayer();
         }
     }
-
 
     public class LocalBinder extends Binder {
         public TalkieService getService() {
@@ -291,9 +277,9 @@ public class TalkieService extends Service {
         final int msgStop = 1;
         if (msg.what == msgStop) {
             work.post(() -> {
-                socketInstence().stopRecord();
+                socketInstance().stopRecord();
                 try {
-                    socketInstence().sendOp(
+                    socketInstance().sendOp(
                             buildOpStr(
                                     emergencyCall ? OperaterCode.OpEmergencyFinished : OperaterCode.OpPublishFinished,
                                     false
@@ -309,56 +295,69 @@ public class TalkieService extends Service {
     public void onCreate() {
         super.onCreate();
         WsLog.i("[TalkieService] onCreate");
-        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Talkie::SocketWake");
-        wakeLock.setReferenceCounted(false); // 중복 acquire 방지에 유용
-        if (wakeLock != null) {
-            wakeLock.acquire(3600*1000L);
-        }
 
-
-        WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Talkie::WifiHighPerf");
-        wifiLock.setReferenceCounted(false);
-        wifiLock.acquire();
-
+        initWakeLock();
+        initWifiLock();
+        initWorker();
 
         createChannelIfNeeded();
 
-        worker = new HandlerThread("TalkieWorker");
-        worker.start();
-        work = new Handler(worker.getLooper());
-
         BeepSoundOperator.getInstance();
         TTSClass.ttsInstecne().initialize();
-
-
 
         ChannelsEntity channel = SharedPreferencesCache.getLastChannel();
         if(channel != null){
             joinChannel(channel);
         }
 
-        socketInstence().setVolume((float) SharedPreferencesCache.getMediaVolume() /100);
-
         registerReceiversLegacy();
-        setupsocketInstenceInService();
+        setupSocketInstanceInService();
         startAddressUpdates();
-
     }
+
+    private void initWorker() {
+        worker = new HandlerThread("TalkieWorker");
+        worker.start();
+        work = new Handler(worker.getLooper());
+    }
+
+    private void initWifiLock() {
+        WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Talkie::WifiHighPerf");
+        wifiLock.setReferenceCounted(false);
+        wifiLock.acquire();
+    }
+
+    private void initWakeLock() {
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Talkie::SocketWake");
+        wakeLock.setReferenceCounted(false); // 중복 acquire 방지에 유용
+        if (wakeLock != null) {
+            wakeLock.acquire(3600*1000L);
+        }
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
 
         Notification idle = buildNotification("워키토키 대기 중", "네트워크 연결 유지");
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(
-                    NOTIFICATION_ID,
-                    idle,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            );
-        } else {
+            int serviceTypes = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                    |ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
+
+            startForeground(NOTIFICATION_ID, idle, serviceTypes);
+        }
+        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            int serviceTypes = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK |
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+
+            startForeground(NOTIFICATION_ID, idle, serviceTypes);
+        }
+        else {
             startForeground(NOTI_ID_PLAY, idle);
         }
+
         return START_STICKY;
     }
 
@@ -376,11 +375,11 @@ public class TalkieService extends Service {
 
         if (work != null) work.removeCallbacksAndMessages(null);
         safeRun(() -> {
-            if(socketInstence().isPlaying()) socketInstence().pausePlayer();
-            if(socketInstence().isRecording())socketInstence().pauseRecord();
-            socketInstence().stopOpReader();
-            socketInstence().stopKeepConnection();
-            socketInstence().releasePlayer();
+            if(socketInstance().isPlaying()) socketInstance().pausePlayer();
+            if(socketInstance().isRecording()) socketInstance().pauseRecord();
+            socketInstance().stopOpReader();
+            socketInstance().stopKeepConnection();
+            socketInstance().releasePlayer();
 
         });
 
@@ -401,12 +400,12 @@ public class TalkieService extends Service {
     void startSocket() {
         safeRun(() -> new Thread(() -> {
             try {
-                socketInstence().startPlaySocket();
-                socketInstence().startChatSocket();
-                socketInstence().startKeepConnection();
+                socketInstance().startPlaySocket();
+                socketInstance().startChatSocket();
+                socketInstance().startKeepConnection();
 
-                WsLog.w("[startSocket] playerSocket=" + socketInstence().getMediaSocket()
-                        + ", chatSocket=" + socketInstence().getChatSocket());
+                WsLog.w("[startSocket] playerSocket=" + socketInstance().getMediaSocket()
+                        + ", chatSocket=" + socketInstance().getChatSocket());
                 connState = ConnectionState.CONNECTED;
 
             } catch (IOException e) {
@@ -427,9 +426,9 @@ public class TalkieService extends Service {
         LocalBroadcastManager.getInstance(this).sendBroadcast(i);
     }
 
-    private void setupsocketInstenceInService() {
-        socketInstence().setHandler(null);
-        socketInstence().setListener(new OnOpeaterListener() {
+    private void setupSocketInstanceInService() {
+        socketInstance().setHandler(null);
+        socketInstance().setListener(new OnOpeaterListener() {
             final int whatServiceCheckMsg = 1;
             final int whatRestartApp = 404;
 
@@ -438,7 +437,7 @@ public class TalkieService extends Service {
                     case whatServiceCheckMsg:
                         if (!reconnecting) {
                             safeRun(() -> {
-                                socketInstence().stopKeepConnection();
+                                socketInstance().stopKeepConnection();
                                 if (state.equals(State.TALKING)) stopPublishing();
                                 if (state.equals(State.HEARING)) stopSubscribe();
                             });
@@ -457,15 +456,15 @@ public class TalkieService extends Service {
                 WsLog.d("[Service] onOperaterCame:" + (msg == null ? "null" : msg.trim()));
                 final OperatorEntity op;
                 try {
-                    Gson gson = new GsonBuilder().create();
-                    JsonReader reader = new JsonReader(new StringReader(msg));
-                    reader.setLenient(true);
-                    op = gson.fromJson(reader, OperatorEntity.class);
+                    op = convertJsonToOp(msg);
                 }catch (Exception e){
                     WsLog.e(e.toString());
                     return;
                 }
-                if(op == null) return;
+                if(op == null){
+                    WsLog.e("Operater Not Found");
+                    return;
+                }
                 WsLog.d(op.toString());
                 switch (op.code){
                     case OperaterCode.OpUsersInfoInChannel:
@@ -553,6 +552,16 @@ public class TalkieService extends Service {
             }
         });
     }
+
+    private static OperatorEntity convertJsonToOp(String msg) {
+        final OperatorEntity op;
+        Gson gson = new GsonBuilder().create();
+        JsonReader reader = new JsonReader(new StringReader(msg));
+        reader.setLenient(true);
+        op = gson.fromJson(reader, OperatorEntity.class);
+        return op;
+    }
+
     private void onPublishRejected(OperatorEntity op) {
         if (state == State.REQUEST) {
             setState(State.WAIT);
@@ -577,11 +586,23 @@ public class TalkieService extends Service {
         i.putExtra(EXTRA_EMERGENCY_BLINK, true);
         sendLocalBroadcast(i);
     }
+    private void onCall(){
+        OperatorEntity op = new OperatorEntity();
+        op.code =OperaterCode.OpOnCallUser;
+        op.user = SharedPreferencesCache.getCurrentUser();
+        op.onCall = true;
+        try {
+            socketInstance().sendOp(buildOpStr(op));
+        } catch (IOException e) {
+            WsLog.e(e.toString());
+        }
+    }
+
     public void requestEmergency(){
         if(emergencyCall) return;
         emergencyCall = true;
         if (state == State.HEARING) {
-            socketInstence().pausePlayer();
+            socketInstance().pausePlayer();
             subscribeTimer.removeCallbacksAndMessages(null);
             broadcastResetCallerInfo();
         }
@@ -599,7 +620,7 @@ public class TalkieService extends Service {
             op.code = OperaterCode.OpEmergencyCall;
             safeRun(() -> {
                 try {
-                    socketInstence().sendOp(buildOpStr(op));
+                    socketInstance().sendOp(buildOpStr(op));
                 } catch (IOException e) {
                     WsLog.e(e.toString());
                 }
@@ -714,7 +735,7 @@ public class TalkieService extends Service {
     }
     public void requestPublishing(boolean emergency ){
         stopRecordHandler.removeCallbacksAndMessages(null);
-        socketInstence().stopRecord();
+        socketInstance().stopRecord();
 
         emergencyCall = emergency;
         setState(State.REQUEST);
@@ -733,7 +754,7 @@ public class TalkieService extends Service {
             op.blu = myBlu;
             safeRun(() -> {
                 try {
-                    socketInstence().sendOp(buildOpStr(op, !emergency));
+                    socketInstance().sendOp(buildOpStr(op, !emergency));
                 } catch (IOException e) {
                     WsLog.e(e.toString());
                 }
@@ -756,16 +777,16 @@ public class TalkieService extends Service {
         startForegroundWithPlayback("무전 수신 중", "재생 중");
         if (WtCallReceiver.isOnCall()) {
             WsLog.w("OnCall");
-            if (socketInstence().isPlaying()) socketInstence().pausePlayer();
+            if (socketInstance().isPlaying()) socketInstance().pausePlayer();
         } else {
-            socketInstence().clearPlayerInputStream();
+            socketInstance().clearPlayerInputStream();
 
             if (SharedPreferencesCache.getPreference().beepOnStartTalk) {
                 playBeepAsync();
             }
 
             try {
-                socketInstence().startPlay();
+                socketInstance().startPlay();
             } catch (IOException e) {
                 WsLog.e(e.toString());
             }
@@ -776,7 +797,9 @@ public class TalkieService extends Service {
             Intent earphoneIntent = new Intent(TALKER_EARPHONE_STATE);
             i.putExtra(EXTRA_TALKER_NAME, op.user.user_nickname);
 
-            if(op.spd != null) i.putExtra(EXTRA_TALKER_SPEED, op.spd + " Km/h");
+            if(op.spd != null) {i.putExtra(EXTRA_TALKER_SPEED, op.spd + " Km/h");}else{
+                i.putExtra(EXTRA_TALKER_SPEED, "");
+            }
             i.putExtra(EXTRA_EMERGENCY_BLINK, (op.code == OperaterCode.OpEmergencyCall));
             if (Boolean.TRUE.equals(op.ear)) {
                 earphoneIntent.putExtra(EXTRA_TALKER_EARPHONE, true);
@@ -836,6 +859,7 @@ public class TalkieService extends Service {
         checkSpeakerPhone();
         reconnectAttempt = 0;
         reconnecting = false;
+        onCall();
 
         enableMic = false;
         micDelayHandler.removeMessages(0);
@@ -843,9 +867,9 @@ public class TalkieService extends Service {
         int minMillsStartRecordDelay = 1000;
         micDelayHandler.sendEmptyMessage(1);
         micDelayHandler.sendEmptyMessageDelayed(0, minMillsStartRecordDelay);
-        startForegroundWithMic("무전 통신 중", "마이크 사용 중");
+//        startForegroundWithMic("무전 통신 중", "마이크 사용 중");
 
-        work.post(() -> safeRun(() -> socketInstence().pausePlayer()));
+        work.post(() -> safeRun(() -> socketInstance().pausePlayer()));
 
         if (emergencyCall && SharedPreferencesCache.getPreference().tts) {
             try {
@@ -856,22 +880,31 @@ public class TalkieService extends Service {
 
             TTSClass.ttsInstecne().speech(nickname + " " + getString(R.string.emergency));
         }
-        runAfterScoReady(() -> safeRun(() -> {
+        boolean playBeep = SharedPreferencesCache.getPreference().beepOnStartTalk;
 
-            if (SharedPreferencesCache.getPreference().beepOnStartTalk){
-                String startSound = SharedPreferencesCache.getPreference().startSound;
-                if(startSound.equals("기본")){
-                    BeepSoundOperator.getInstance().SoundPoolKeyOnPlay();
-                }else {
-                    playNotificationSound(startSound,true);
+        if (playBeep){
+            String startSound = SharedPreferencesCache.getPreference().startSound;
+            if(startSound.equals("기본")){
+                BeepSoundOperator.getInstance().SoundPoolKeyOnPlay();
+            }else {
+                playNotificationSound(startSound,true);
+            }
+        }
+
+        // [핵심 수정] 비프음이 있으면 딜레이를 주어 소리가 묻히지 않게 함
+        long recordStartDelay = playBeep ? 400L : 0L;
+
+        // Handler를 사용하여 startRecord 시점을 뒤로 미룸
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            runAfterScoReady(() -> safeRun(() -> {
+                try {
+                    // 비프음이 어느정도 재생된 후 마이크 개방
+                    socketInstance().startRecord();
+                } catch (IOException e) {
+                    WsLog.e(e.toString());
                 }
-            }
-            try {
-                socketInstence().startRecord();
-            } catch (IOException e) {
-                WsLog.e(e.toString());
-            }
-        }));
+            }));
+        }, recordStartDelay);
 
         talkTimes = 0;
         startPublishCountDown();
@@ -886,7 +919,7 @@ public class TalkieService extends Service {
         playFinishToneIfEnabled();
 
         work.post(() -> {
-            safeRun(() -> socketInstence().releasePlayer());
+            safeRun(() -> socketInstance().releasePlayer());
         });
         setState(State.WAIT);
         Intent i = createStateIntent(State.WAIT);
@@ -956,7 +989,7 @@ public class TalkieService extends Service {
                         op.address= address;
                         WsLog.d(op.address);
                     }
-                    socketInstence().sendOpInThread(buildOpStr(op));
+                    socketInstance().sendOpInThread(buildOpStr(op));
                     if (remain <= countdownTime) {
                         if (SharedPreferencesCache.getPreference().tts)
                             TTSClass.ttsInstecne().speech(remain + "");
@@ -980,7 +1013,6 @@ public class TalkieService extends Service {
                 } else {
                     elapsed++;
                     remain = Math.max(0, GlobalVars.PublishLimitTime - talkTimes - elapsed);
-
                 }
 
                 if (op != null) {
@@ -1005,7 +1037,7 @@ public class TalkieService extends Service {
         requestTimeout.removeCallbacksAndMessages(null);
         requestTimeout.postDelayed(() -> safeRun(() -> {
             try{
-                socketInstence().sendOp(buildOpStr(emergencyCall ? OperaterCode.OpEmergencyRejected : OperaterCode.OpPublishRejected, false));
+                socketInstance().sendOp(buildOpStr(emergencyCall ? OperaterCode.OpEmergencyRejected : OperaterCode.OpPublishRejected, false));
             }catch (Exception e){
                 WsLog.e(e.toString());
             }
@@ -1042,16 +1074,8 @@ public class TalkieService extends Service {
         if(op.user != null){
             String picUrl = buildUserPictureUrl(op.user.user_picture);
             i.putExtra(EXTRA_TALKER_PICTURE, picUrl);
-            if(op.address != null){
-                if(remain/3 %2 ==0){
-                    i.putExtra(EXTRA_TALKER_NAME, op.user.user_nickname);
-                }
-            }else {
+            if(remain/3 %2 ==0){
                 i.putExtra(EXTRA_TALKER_NAME, op.user.user_nickname);
-            }
-        }else {
-            if(op.spd != null){
-                i.putExtra(EXTRA_TALKER_SPEED, op.spd + " Km/h");
             }
         }
         if (emergencyReceived) {
@@ -1069,6 +1093,8 @@ public class TalkieService extends Service {
         }
         if(op.spd != null){
             i.putExtra(EXTRA_TALKER_SPEED, op.spd + " Km/h");
+        }else {
+            i.putExtra(EXTRA_TALKER_SPEED, "");
         }
         if (emergencyReceived) {
             i.putExtra(EXTRA_EMERGENCY_BLINK, remain % 2 == 0);
@@ -1085,7 +1111,6 @@ public class TalkieService extends Service {
                 i.putExtra(EXTRA_TALKER_NAME, op.user.user_nickname);
                 String picUrl = buildUserPictureUrl(op.user.user_picture);
                 if (picUrl != null) i.putExtra(EXTRA_TALKER_PICTURE, picUrl);}
-            if(op.spd != null) i.putExtra(EXTRA_TALKER_SPEED,op.spd+" Km/h");
             if(op.code == OperaterCode.OpEmergencyCall) i.putExtra(EXTRA_EMERGENCY_BLINK, true);
         }
 
@@ -1129,7 +1154,6 @@ public class TalkieService extends Service {
         }
         i.putExtra(EXTRA_REMAIN, GlobalVars.PublishLimitTime);
 
-        i.putExtra(EXTRA_TALKER_SPEED, "0 Km/h");
         sendLocalBroadcast(i);
     }
     private void broadcastCallerInfo(State s, ChannelsEntity channel){
@@ -1181,15 +1205,6 @@ public class TalkieService extends Service {
         }
     }
 
-
-    private void startForegroundWithMic(String title, String text) {
-        Notification n = buildNotification(title, text);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
-        } else {
-            startForeground(NOTIFICATION_ID, n);
-        }
-    }
 
     private void startForegroundWithPlayback(String title, String text){
         Notification n = buildNotification(title, text);
@@ -1261,7 +1276,7 @@ public class TalkieService extends Service {
                             WsLog.v("stop talking");
                             work.post(() -> safeRun(() -> {
                                 try{
-                                    socketInstence().sendOp(
+                                    socketInstance().sendOp(
                                             buildOpStr(OperaterCode.OpPublishInterrupted, false));
                                 }catch (IOException e){
                                     WsLog.e(e.toString());
@@ -1272,7 +1287,7 @@ public class TalkieService extends Service {
                             break;
                         case HEARING:
                             WsLog.v("stop Playing");
-                            work.post(() -> safeRun(() -> socketInstence().pausePlayer()));
+                            work.post(() -> safeRun(() -> socketInstance().pausePlayer()));
                             break;
                         default :
                             break;
@@ -1286,7 +1301,7 @@ public class TalkieService extends Service {
                             safeRun(() ->
                             {
                                 try { Thread.sleep(1000); } catch (InterruptedException ignored) {}
-                                try { socketInstence().startPlay(); } catch (IOException ignored) {}
+                                try { socketInstance().startPlay(); } catch (IOException ignored) {}
                             }));
                     }
                     break;
@@ -1609,7 +1624,7 @@ public class TalkieService extends Service {
             mediaOp.cid = op.cid;
 
             try {
-                socketInstence().sendOp(socketInstence().getMediaSocket(), buildOpStr(mediaOp, true));
+                socketInstance().sendOp(socketInstance().getMediaSocket(), buildOpStr(mediaOp, true));
             } catch (IOException e) {
                 WsLog.e(e.toString());
             }
@@ -1628,7 +1643,7 @@ public class TalkieService extends Service {
 
         OperatorEntity chatOp = new OperatorEntity(OperaterCode.OpUserInfo);
         chatOp.cid = op.cid;
-        socketInstence().sendOpInThread(buildOpStr(chatOp, true));
+        socketInstance().sendOpInThread(buildOpStr(chatOp, true));
         broadcastIndividualUser(channelTitle);
     }
     private void onUsersInfoReceived(OperatorEntity op){
@@ -1646,9 +1661,9 @@ public class TalkieService extends Service {
         reconnecting = true;
         work.post(() -> {
             try {
-                socketInstence().stopKeepConnection();
-                socketInstence().stopOpReader();    // OperatorReader 종료
-                socketInstence().stopSockets();     // playerSocket/chatSocket/recorderSocket close
+                socketInstance().stopKeepConnection();
+                socketInstance().stopOpReader();    // OperatorReader 종료
+                socketInstance().stopSockets();     // playerSocket/chatSocket/recorderSocket close
             } catch (Throwable t) {
                 WsLog.e(t.toString());
             }
@@ -1672,12 +1687,12 @@ public class TalkieService extends Service {
             WsLog.w("[Reconnect] attempt" + reconnectAttempt);
             Toast.makeText(getApplicationContext(), "연결 재시도 중", Toast.LENGTH_SHORT).show();
             safeRun(() -> {
-                socketInstence().stopPlay();
-                socketInstence().stopRecord();
-                socketInstence().stopSockets();
-                socketInstence().stopOpReader();
-                socketInstence().stopKeepConnection();
-                socketInstence().releasePlayer();
+                socketInstance().stopPlay();
+                socketInstance().stopRecord();
+                socketInstance().stopSockets();
+                socketInstance().stopOpReader();
+                socketInstance().stopKeepConnection();
+                socketInstance().releasePlayer();
             });
             ChannelsEntity channel = SharedPreferencesCache.getLastChannel();
             if(channel != null){

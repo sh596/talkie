@@ -41,4 +41,6 @@ public class OperaterCode {
     public static final int OpIndividualAccept = 53;
     public static final int OpIndividualReject = 54;
 
+    public static final int OpOnCallUser = 510;
+
 }

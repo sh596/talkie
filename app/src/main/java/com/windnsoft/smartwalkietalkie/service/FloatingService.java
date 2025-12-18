@@ -4,7 +4,7 @@ import static android.app.NotificationManager.IMPORTANCE_LOW;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeChannelIsFull;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeOk;
 import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.buildOpStr;
-import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.socketInstence;
+import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.socketInstance;
 import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.HEARING;
 import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.REQUEST;
 import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.TALKING;
@@ -350,11 +350,11 @@ public class FloatingService extends Service implements View.OnTouchListener , V
             new Thread(new Runnable() {
                 @Override
                 public void run() {
-                    socketInstence().pauseRecord();
+                    socketInstance().pauseRecord();
                     try {
                         //todo delay stop recording signal
                         Thread.sleep(millsFinishedSignalDelay);
-                        socketInstence().sendOp(buildOpStr(emergencyCall ? OperaterCode.OpEmergencyFinished : OperaterCode.OpPublishFinished, false));
+                        socketInstance().sendOp(buildOpStr(emergencyCall ? OperaterCode.OpEmergencyFinished : OperaterCode.OpPublishFinished, false));
                         s.run();
 
                     } catch (Exception e) {
@@ -443,7 +443,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                     op.code = OperaterCode.OpPublishTimeRemain;
                     op.time = remain;
                     op.cid = GlobalVars.ChannelId + "";
-                    socketInstence().sendOpInThread(buildOpStr(op));
+                    socketInstance().sendOpInThread(buildOpStr(op));
                 }
                 publishCountdownHandler.sendEmptyMessageDelayed(2, 1000);
 
@@ -474,9 +474,9 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                     public void run() {
                         try {
                             if (emergencyCall)
-                                socketInstence().sendOp(buildOpStr(OperaterCode.OpEmergencyFinished, false));
+                                socketInstance().sendOp(buildOpStr(OperaterCode.OpEmergencyFinished, false));
                             else
-                                socketInstence().sendOp(buildOpStr(OperaterCode.OpPublishFinished, false));
+                                socketInstance().sendOp(buildOpStr(OperaterCode.OpPublishFinished, false));
                         } catch (IOException e) {
                             e.printStackTrace();
                             WsLog.e("publishRequestTimeoutHandler:" + e.getMessage());
@@ -660,8 +660,8 @@ public class FloatingService extends Service implements View.OnTouchListener , V
     };
 
     void setupSocketInstance() {
-        socketInstence().setHandler(publishCountdownHandler);
-        socketInstence().setListener(new OnOpeaterListener() {
+        socketInstance().setHandler(publishCountdownHandler);
+        socketInstance().setListener(new OnOpeaterListener() {
             Gson gson = new GsonBuilder().create();
 
             final int whatServerCheckMsg = 1;
@@ -672,12 +672,12 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 public boolean handleMessage(Message message) {
                     switch (message.what) {
                         case whatServerCheckMsg:
-                            socketInstence().stopKeepConnection();
+                            socketInstance().stopKeepConnection();
                             if (micView.getState() == MicViewInFloating.StateEnum.TALKING) {
                                 if (emergencyCall) stopEmergencyCall();
                                 else stopPublishing();
                             }
-                            if (socketInstence().isPlaying()) stopSubscribe();
+                            if (socketInstance().isPlaying()) stopSubscribe();
 //                            socketInstence().stopSockets();
                             return true;
                         case whatRestartApp:
@@ -721,14 +721,14 @@ public class FloatingService extends Service implements View.OnTouchListener , V
             }
 
         });
-        socketInstence().checkSockets();     // chat/player 재연결 시도
-        socketInstence().startOpReader();    // 리더 쓰레드 보장
-        socketInstence().startKeepConnection();
+        socketInstance().checkSockets();     // chat/player 재연결 시도
+        socketInstance().startOpReader();    // 리더 쓰레드 보장
+        socketInstance().startKeepConnection();
 
     }
     private void teardownSocketInstance() {
         try {
-            SocketMediaControl smc = socketInstence();
+            SocketMediaControl smc = socketInstance();
 
             // 1) 이 서비스에 묶인 콜백/핸들러 끊기
             smc.setListener(null);
@@ -752,7 +752,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
 
 
     private void onPublishTimeRemain(OperatorEntity op) {
-        WsLog.d("isRecord:" + socketInstence().isRecording() + "/isPlay:" + socketInstence().isPlaying());
+        WsLog.d("isRecord:" + socketInstance().isRecording() + "/isPlay:" + socketInstance().isPlaying());
         if (!GlobalVars.ChannelId.equals(op.cid)) return;
 
         if (micView.getState() == TALKING) {
@@ -797,7 +797,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
         if (micView.getState() == TALKING) {
             talkTimes = 0;
 
-            socketInstence().pauseRecord();
+            socketInstance().pauseRecord();
             stopPublishTimeoutHandler();
 
             new Thread(new Runnable() {
@@ -805,7 +805,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 public void run() {
                     try {
                         Thread.sleep(500);
-                        socketInstence().startPlay();
+                        socketInstance().startPlay();
                     } catch (IOException e) {
                         e.printStackTrace();
                     } catch (InterruptedException e) {
@@ -960,7 +960,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 }
 
                 try {
-                    socketInstence().sendOp(buildOpStr(op, true));
+                    socketInstance().sendOp(buildOpStr(op, true));
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -981,7 +981,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
         }
 
         if (micView.getState() == HEARING) {
-            socketInstence().pausePlayer();
+            socketInstance().pausePlayer();
             stopSubscribeTimeoutHandler();
             resetCallerInfoView();
             micView.setTalkerPicture(null);
@@ -1008,7 +1008,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 }
 
                 try {
-                    socketInstence().sendOp(buildOpStr(op));
+                    socketInstance().sendOp(buildOpStr(op));
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -1046,13 +1046,13 @@ public class FloatingService extends Service implements View.OnTouchListener , V
     void startPublishing() {
         enableMic = false;
         micDelayHandler.removeMessages(0);
-        socketInstence().pausePlayer();
+        socketInstance().pausePlayer();
 
         if (WtCallReceiver.isOnCall()) {
             WsLog.w("통화중 start publish");
             if (micView.getState() == REQUEST || micView.getState() == TALKING) {
                 micView.setState(WAIT, true);
-                socketInstence().sendOpInThread(buildOpStr(OperaterCode.OpPublishInterrupted, false));
+                socketInstance().sendOpInThread(buildOpStr(OperaterCode.OpPublishInterrupted, false));
             }
             return;
         }
@@ -1089,7 +1089,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                         }
                     }
 
-                    socketInstence().startRecord();
+                    socketInstance().startRecord();
 
 //                    socketInstence().sendOp(buildOpStr(emergencyCall ? OperaterCode.OpEmergencyCall : OperaterCode.OpPublishStarted, false));
                 } catch (IOException e) {
@@ -1111,11 +1111,11 @@ public class FloatingService extends Service implements View.OnTouchListener , V
         new Thread(new Runnable() {
             @Override
             public void run() {
-                socketInstence().pauseRecord();
+                socketInstance().pauseRecord();
                 try {
                     //todo delay stop recording signal
                     Thread.sleep(millsFinishedSignalDelay);
-                    socketInstence().sendOp(buildOpStr(emergencyCall ? OperaterCode.OpEmergencyFinished : OperaterCode.OpPublishFinished, false));
+                    socketInstance().sendOp(buildOpStr(emergencyCall ? OperaterCode.OpEmergencyFinished : OperaterCode.OpPublishFinished, false));
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -1152,7 +1152,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
 
         if (WtCallReceiver.isOnCall()) {
             WsLog.w("OnCall");
-            if (socketInstence().isPlaying()) socketInstence().pausePlayer();
+            if (socketInstance().isPlaying()) socketInstance().pausePlayer();
         } else {
             if (Build.VERSION.SDK_INT < 34) {
                 //    BluetoothManager.btInstance().checkBluetoothConnectionWithThread(getApplicationContext());
@@ -1163,8 +1163,8 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                     if (SharedPreferencesCache.getPreference().beepOnStartTalk)
                         BeepSoundOperator.getInstance().SoundPoolKeyOnPlay();
                     try {
-                        socketInstence().clearPlayerInputStream();
-                        socketInstence().startPlay();
+                        socketInstance().clearPlayerInputStream();
+                        socketInstance().startPlay();
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
@@ -1200,7 +1200,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
         micView.setState(WAIT, true);
         stopSubscribeTimeoutHandler();
 
-        socketInstence().pausePlayer();
+        socketInstance().pausePlayer();
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -1409,10 +1409,10 @@ public class FloatingService extends Service implements View.OnTouchListener , V
             @Override
             public void run() {
                 try {
-                    socketInstence().startPlaySocket();
+                    socketInstance().startPlaySocket();
 
 //                    socketInstence().startRecordSocket();
-                    socketInstence().startChatSocket();
+                    socketInstance().startChatSocket();
 
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -1421,7 +1421,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 }
             }
         }).start();
-        socketInstence().startKeepConnection();
+        socketInstance().startKeepConnection();
     }
 
 
@@ -1551,10 +1551,10 @@ public class FloatingService extends Service implements View.OnTouchListener , V
 
     public void destroy() {
 
-        if (socketInstence().isPlaying())
-            socketInstence().stopPlay();
-        if (socketInstence().isRecording())
-            socketInstence().stopRecord();
+        if (socketInstance().isPlaying())
+            socketInstance().stopPlay();
+        if (socketInstance().isRecording())
+            socketInstance().stopRecord();
 
         stopThreads();
 
@@ -1582,10 +1582,10 @@ public class FloatingService extends Service implements View.OnTouchListener , V
     }
 
     public void stopThreads() {
-        socketInstence().stopOpReader();
-        socketInstence().stopKeepConnection();
-        socketInstence().releasePlayer();
-        socketInstence().stopRecord();
+        socketInstance().stopOpReader();
+        socketInstance().stopKeepConnection();
+        socketInstance().releasePlayer();
+        socketInstance().stopRecord();
     }
 
     void registerEarphoneReceiver() {
@@ -1616,7 +1616,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                         switch (micView.getState()) {
                             case TALKING:
                                 WsLog.v("stop talking");
-                                socketInstence().sendOpInThread(buildOpStr(OperaterCode.OpPublishInterrupted, false));
+                                socketInstance().sendOpInThread(buildOpStr(OperaterCode.OpPublishInterrupted, false));
                                 if (emergencyCall) stopEmergencyCall();
                                 else stopPublishing();
                                 break;
@@ -1625,7 +1625,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                                 new Thread(new Runnable() {
                                     @Override
                                     public void run() {
-                                        socketInstence().pausePlayer();
+                                        socketInstance().pausePlayer();
                                     }
                                 }).start();
                                 break;
@@ -1645,7 +1645,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                                         try {
                                             Thread.sleep(1000);
 //                                            socketInstence().clearPlayerInputStream();
-                                            socketInstence().startPlay();
+                                            socketInstance().startPlay();
                                         } catch (IOException e) {
                                             e.printStackTrace();
                                         } catch (InterruptedException e) {
@@ -1677,7 +1677,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 new Thread(new Runnable() {
                     @Override
                     public void run() {
-                        socketInstence().releasePlayer();
+                        socketInstance().releasePlayer();
                         WsLog.e("bluetooth changed:releasePlayer");
                     }
                 }).start();
@@ -1789,7 +1789,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
             Toast.makeText(getApplicationContext(), "채널에 입장해주세요", Toast.LENGTH_SHORT).show();
             return;
         }
-        socketInstence().sendOpInThread(buildOpStr(OperaterCode.OpUsersInfoInChannel, false));
+        socketInstance().sendOpInThread(buildOpStr(OperaterCode.OpUsersInfoInChannel, false));
     }
 
     void requestIndividualUserList() {
@@ -1797,7 +1797,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
             Toast.makeText(getApplicationContext(), "채널에 입장해주세요", Toast.LENGTH_SHORT).show();
             return;
         }
-        socketInstence().sendOpInThread(buildOpStr(OperaterCode.OpIndividualUserList, true));
+        socketInstance().sendOpInThread(buildOpStr(OperaterCode.OpIndividualUserList, true));
     }
 
     void requestIndividual(UserEntity destUser) {
@@ -1810,7 +1810,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
             if (emergencyCall) stopEmergencyCall();
             else stopPublishing();
         }
-        if (socketInstence().isPlaying()) stopSubscribe();
+        if (socketInstance().isPlaying()) stopSubscribe();
         String cid = IndividualClass.buildChannelId(curUser.id, destUser.id);
         GlobalVars.ChannelId = cid;
 
@@ -1822,7 +1822,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
         op.cid = cid;
         op.indiUid = destUser.id;
 
-        SocketMediaControl socketMediaControl = SocketMediaControl.socketInstence();
+        SocketMediaControl socketMediaControl = SocketMediaControl.socketInstance();
         socketMediaControl.sendOpInThread(SocketMediaControl.buildOpStr(op, true));
 
         if (SharedPreferencesCache.getPreference().tts && !WtCallReceiver.isOnCall()) {
@@ -1838,7 +1838,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 nickname = curUser.user_nickname;
             TTSClass.ttsInstecne().speech(nickname + getString(R.string.indi_text));
 //            socketInstence().stopPlay();
-            socketInstence().pausePlayer();
+            socketInstance().pausePlayer();
         } else {
         }
 
@@ -1868,7 +1868,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                 mediaOp.cid = op.cid;
 
                 try {
-                    socketInstence().sendOp(socketInstence().getMediaSocket(), buildOpStr(mediaOp, true));
+                    socketInstance().sendOp(socketInstance().getMediaSocket(), buildOpStr(mediaOp, true));
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -1891,7 +1891,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
 
         OperatorEntity chatOp = new OperatorEntity(OperaterCode.OpUserInfo);
         chatOp.cid = op.cid;
-        socketInstence().sendOpInThread(buildOpStr(chatOp, true));
+        socketInstance().sendOpInThread(buildOpStr(chatOp, true));
 /*
 
         ((Button) getView().findViewById(R.id.tkChannelsBt)).setText(getString(R.string.channel) + op.cid);

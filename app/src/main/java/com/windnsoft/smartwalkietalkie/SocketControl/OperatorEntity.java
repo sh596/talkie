@@ -16,6 +16,8 @@ public class OperatorEntity {
     public Boolean ear; //earphone
     public Long indiUid; //개별 상대
     public String address;
+    public Boolean onCall;
+
 
     public OperatorEntity(int code){
         this.code = code;

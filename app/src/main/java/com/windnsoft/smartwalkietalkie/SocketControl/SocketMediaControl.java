@@ -1,30 +1,18 @@
 package com.windnsoft.smartwalkietalkie.SocketControl;
 
 
-import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.WAIT;
-
-import android.content.Context;
 import android.media.AudioRecord;
 import android.media.AudioTrack;
-import android.net.wifi.WifiManager;
 import android.os.Handler;
-import android.os.Message;
-import android.os.PowerManager;
 import android.util.Log;
-import android.widget.Toast;
 
 import com.google.gson.GsonBuilder;
-import com.windnsoft.smartwalkietalkie.Common.BaseApplication;
 import com.windnsoft.smartwalkietalkie.Common.GlobalVars;
 import com.windnsoft.smartwalkietalkie.Common.SharedPreferencesCache;
 import com.windnsoft.smartwalkietalkie.General.WsLog;
 import com.windnsoft.smartwalkietalkie.MediaControl.AACPlayer;
 import com.windnsoft.smartwalkietalkie.MediaControl.AACRecorder;
-import com.windnsoft.smartwalkietalkie.MediaControl.Mp3Player;
-import com.windnsoft.smartwalkietalkie.MediaControl.Mp3Recorder;
 import com.windnsoft.smartwalkietalkie.Receiver.WtCallReceiver;
-import com.windnsoft.smartwalkietalkie.Units.MicView;
-import com.windnsoft.smartwalkietalkie.Units.MicViewInFloating;
 import com.windnsoft.smartwalkietalkie.Users.UserEntity;
 
 import java.io.BufferedInputStream;
@@ -60,12 +48,12 @@ public class SocketMediaControl {
 
     OperatorReader operatorReader;
 
-    private static SocketMediaControl instence = new SocketMediaControl();
+    private static SocketMediaControl instance = new SocketMediaControl();
 
-    public static SocketMediaControl socketInstence() {
-        if (instence == null)
-            instence = new SocketMediaControl();
-        return instence;
+    public static SocketMediaControl socketInstance() {
+        if (instance == null)
+            instance = new SocketMediaControl();
+        return instance;
     }
 
 
@@ -174,7 +162,7 @@ public class SocketMediaControl {
      * need thread
      */
     public void sendOp(String msg) throws IOException {
-        WsLog.e(chatSocket+"");
+        WsLog.d(chatSocket+" : "+msg);
         if (chatSocket == null){
             startChatSocket();
         }
