@@ -52,6 +52,7 @@ import com.windnsoft.smartwalkietalkie.Http.ResponseMessageEntity;
 import com.windnsoft.smartwalkietalkie.MainActivity;
 import com.windnsoft.smartwalkietalkie.MediaControl.AACPlayer;
 import com.windnsoft.smartwalkietalkie.MediaControl.HotWordManager;
+import com.windnsoft.smartwalkietalkie.MediaControl.SilentPlayer;
 import com.windnsoft.smartwalkietalkie.R;
 import com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl;
 import com.windnsoft.smartwalkietalkie.Users.NicknameChangeFragment;
@@ -125,6 +126,8 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         ToggleButton prefPhotoAnimationTb = ((ToggleButton) view.findViewById(R.id.prefPhotoAnimationTb));
         ToggleButton prefLocationTb = ((ToggleButton) view.findViewById(R.id.prefLocationTb));
         ToggleButton prefUseJoinChannelTTSTb = ((ToggleButton) view.findViewById(R.id.prefUseJoinChannelTTSTb));
+        ToggleButton prefOnCallStartNotiTb = ((ToggleButton) view.findViewById(R.id.prefOnCallStartNotiTb));
+        ToggleButton prefOnCallEndNotiTb = ((ToggleButton) view.findViewById(R.id.prefOnCallEndNotiTb));
         
 
         prefPttToggleTb.setOnClickListener(this);
@@ -178,7 +181,15 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         prefUseJoinChannelTTSTb.setOnClickListener(this);
         prefUseJoinChannelTTSTb.setChecked(preference.useJoinChannelTTS);
         prefUseJoinChannelTTSTb.setText(preference.useJoinChannelTTS ? getString(R.string.btn_on) : getString(R.string.btn_off));
-        
+
+        prefOnCallStartNotiTb.setOnClickListener(this);
+        prefOnCallStartNotiTb.setChecked(preference.useOnCallStartNoti);
+        prefOnCallStartNotiTb.setText(preference.useOnCallStartNoti ? getString(R.string.btn_on) : getString(R.string.btn_off));
+
+        prefOnCallEndNotiTb.setOnClickListener(this);
+        prefOnCallEndNotiTb.setChecked(preference.useOnCallEndNoti);
+        prefOnCallEndNotiTb.setText(preference.useOnCallEndNoti ? getString(R.string.btn_on) : getString(R.string.btn_off));
+
         if (preference.showPhotoAnimation) {
             preference.showPhotoAnimation = false;
             SharedPreferencesCache.setPreference(preference);
@@ -667,6 +678,8 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         preference.showPhotoAnimation = ((ToggleButton) getView().findViewById(R.id.prefPhotoAnimationTb)).isChecked();
         preference.showAddress = ((ToggleButton) getView().findViewById(R.id.prefLocationTb)).isChecked();
         preference.useJoinChannelTTS = ((ToggleButton) getView().findViewById(R.id.prefUseJoinChannelTTSTb)).isChecked();
+        preference.useOnCallStartNoti = ((ToggleButton) getView().findViewById(R.id.prefOnCallStartNotiTb)).isChecked();
+        preference.useOnCallEndNoti = ((ToggleButton) getView().findViewById(R.id.prefOnCallEndNotiTb)).isChecked();
         preference.ttsVolume = ((SeekBar) getView().findViewById(R.id.prefTtsVolumeSeek)).getProgress();
         preference.beepStartVolume = ((SeekBar) getView().findViewById(R.id.prefBeepStartVolumeSeek)).getProgress();
         preference.beepFinishVolume = ((SeekBar) getView().findViewById(R.id.prefBeepFinishVolumeSeek)).getProgress();
@@ -674,6 +687,7 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         AudioManager audioManager = getActivity().getSystemService(AudioManager.class);
         if(preference.useMediaVolume){
             audioManager.setMode(AudioManager.MODE_NORMAL);
+
             getActivity().setVolumeControlStream(AudioManager.STREAM_MUSIC);
         }else {
             audioManager.setMode(AudioManager.MODE_IN_COMMUNICATION);
@@ -682,12 +696,14 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
 //            audioManager.startBluetoothSco();
 //            audioManager.setBluetoothScoOn(true);
         }
-
+        SilentPlayer.getInstance().refresh();
         if(preference.useVoicePtt){
 //            HotWordManager.getInstance().startListening();
         }else {
 //            HotWordManager.getInstance().stopListening();
         }
+
+        AACPlayer.instence().initAudio();
 
         SharedPreferencesCache.setPreference(preference);
     }

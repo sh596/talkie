@@ -681,6 +681,12 @@
 
                             </LinearLayout>
                         </LinearLayout>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -924,7 +930,6 @@
                             android:background="@color/White"
                             android:orientation="vertical">
                         </View>
-
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -950,6 +955,12 @@
                                     android:layout_height="wrap_content"
                                     android:text="볼륨 버튼 PTT 사용"
                                     android:textAppearance="?android:attr/textAppearanceLarge" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="블루투스 리모콘 PTT 사용"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+
                             </LinearLayout>
 
                             <LinearLayout
@@ -972,7 +983,112 @@
                                     android:textOn="@string/btn_on"/>
                             </LinearLayout>
                         </LinearLayout>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
 
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="전화 중 알림"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefOnCallStartNotiTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical">
+                        </View>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="전화 종료 알림"
+                                    android:textAppearance="?android:attr/textAppearanceLarge" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefOnCallEndNotiTb"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textAppearance="?android:attr/textAppearanceButton"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"

@@ -24,8 +24,8 @@ android {
         applicationId "com.windnsoft.smartwalkietalkie"
         minSdkVersion 24
         targetSdkVersion 34
-        versionCode 85
-        versionName "1.8.85"
+        versionCode 93
+        versionName "1.8.93"
         signingConfig signingConfigs.release
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 

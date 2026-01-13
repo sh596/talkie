@@ -527,13 +527,17 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         PreferenceEntity pref = SharedPreferencesCache.getPreference();
 
         int keyAction = event.getAction();
-
+        WsLog.d(event.toString());
         if (keyAction == KeyEvent.ACTION_UP) {
             switch (event.getKeyCode()) {
                 case KeyEvent.KEYCODE_VOLUME_DOWN:
                 case KeyEvent.KEYCODE_VOLUME_UP:
                     if (!pref.useVolumeBtnPtt) return true;
                 case KeyEvent.KEYCODE_MEDIA_PLAY:
+                case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                case KeyEvent.KEYCODE_ENTER:
+                case KeyEvent.KEYCODE_DPAD_CENTER:
+                case KeyEvent.KEYCODE_CAMERA:
                 case KeyEvent.KEYCODE_MEDIA_STOP:
                 case KeyEvent.KEYCODE_HEADSETHOOK:
                     service.onPttEvent(keyAction);
@@ -550,6 +554,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                         return false;
                     }
                 case KeyEvent.KEYCODE_MEDIA_PLAY:
+                case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
                 case KeyEvent.KEYCODE_MEDIA_STOP:
                 case KeyEvent.KEYCODE_HEADSETHOOK:
                     service.onPttEvent(keyAction);

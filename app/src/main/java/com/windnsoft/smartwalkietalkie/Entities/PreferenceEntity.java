@@ -17,6 +17,8 @@ public class PreferenceEntity {
     public boolean useVoicePtt = false;
     public boolean useMediaVolume = false;
     public boolean useJoinChannelTTS = false;
+    public boolean useOnCallStartNoti = false;
+    public boolean useOnCallEndNoti = false;
     public String startSound = "기본";
     public String finishSound = "기본";
 

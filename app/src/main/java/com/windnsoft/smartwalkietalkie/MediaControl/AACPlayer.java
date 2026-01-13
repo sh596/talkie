@@ -47,7 +47,17 @@ public class AACPlayer implements AudioPlayer {
             instence = new AACPlayer();
         return instence;
     }
-
+    public void initAudio(){
+        if (AACPlayer.instence().getPlayer() == null) {
+            AACPlayer.instence().initAudioTrack();
+        }
+        if (!AACPlayer.instence().isPlaying()) {
+            AACPlayer.instence().stopPlay();
+        }
+        if (AACPlayer.instence().getPlayer() == null) {
+            Log.e("AACPlayer", "AudioTrack initialization failed!");
+        }
+    }
     public void initAudioTrack() {
         if (isInitializingAudioTrack) {
             return;
@@ -440,13 +450,15 @@ public class AACPlayer implements AudioPlayer {
             ByteBuffer inputBuffer;
             ByteBuffer outputBuffer;
 
-            if (decoder == null) {
+            MediaCodec currentDecoder = AACPlayer.this.decoder;
+
+            if (currentDecoder == null) {
                 WsLog.e("Decoder is null in PlayThread");
                 return;
             }
 
-            inputBuffers = decoder.getInputBuffers();
-            outputBuffers = decoder.getOutputBuffers();
+            inputBuffers = currentDecoder.getInputBuffers();
+            outputBuffers = currentDecoder.getOutputBuffers();
 
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             int timeoutUs = 0;
@@ -455,6 +467,11 @@ public class AACPlayer implements AudioPlayer {
 
             while (isRunning && !interrupted()) {
                 try {
+                    currentDecoder = AACPlayer.this.decoder;
+                    if (currentDecoder == null) {
+                        WsLog.e("Decoder became null via stopPlay");
+                        break;
+                    }
                     int bytesRead = inputStream.read(recieveBuffer);
                     if (bytesRead == -1) {
                         WsLog.e("bytesRead:-1");

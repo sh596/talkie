@@ -1,14 +1,21 @@
 package com.windnsoft.smartwalkietalkie.Units;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 
+import com.nostra13.universalimageloader.core.ImageLoader;
+import com.nostra13.universalimageloader.core.listener.SimpleImageLoadingListener;
+import com.windnsoft.smartwalkietalkie.Common.GlobalVars;
+import com.windnsoft.smartwalkietalkie.Common.ImageLoaderInit;
+import com.windnsoft.smartwalkietalkie.Common.SharedPreferencesCache;
 import com.windnsoft.smartwalkietalkie.General.WsLog;
 import com.windnsoft.smartwalkietalkie.R;
 
@@ -25,6 +32,7 @@ public class MicView extends View {
     StateEnum _State = StateEnum.WAIT;
     Drawable drWait, drRequest, drTalking, drHearing;
     Drawable drTalker;
+    Drawable drMy;
     Drawable drNoImage;
     Drawable drEmergency;
 
@@ -62,12 +70,20 @@ public class MicView extends View {
                 drTalker.setBounds(imgBounds);
                 drTalker.draw(canvas);
             } else {
-                drNoImage.setBounds(rcBounds);
+                drNoImage.setBounds(imgBounds);
                 drNoImage.draw(canvas);
             }
             if (emergency) {
                 drEmergency.setBounds(rcBounds);
                 drEmergency.draw(canvas);
+            }
+        } else if (_State == StateEnum.TALKING) {
+            if (drMy != null) {
+                drMy.setBounds(imgBounds);
+                drMy.draw(canvas);
+            } else {
+                drNoImage.setBounds(imgBounds);
+                drNoImage.draw(canvas);
             }
         }
 
@@ -76,14 +92,12 @@ public class MicView extends View {
             draw = drWait;
         else if (_State == StateEnum.REQUEST)
             draw = drRequest;
-        else if (_State == StateEnum.TALKING)
+        else if (_State == StateEnum.TALKING){
             draw = drTalking;
-        else if (_State == StateEnum.HEARING)
+        } else if (_State == StateEnum.HEARING)
             draw = drHearing;
         if (draw != null) {
             draw.setBounds(rcBounds);
-        }
-        if (draw != null) {
             draw.draw(canvas);
         }
 
@@ -117,10 +131,20 @@ public class MicView extends View {
     void initDrawables() {
         drWait = getResources().getDrawable(R.drawable.mike_wait);
         drRequest = getResources().getDrawable(R.drawable.mike_request);
-        drTalking = getResources().getDrawable(R.drawable.mike_talking);
+        drTalking = getResources().getDrawable(R.drawable.mike_hearing);
         drHearing = getResources().getDrawable(R.drawable.mike_hearing);
         drEmergency = getResources().getDrawable(R.drawable.img_emergency);
-
+        String picUrl = SharedPreferencesCache.getCurrentUser().user_picture;
+        ImageLoaderInit.initIfNeeded(getContext());
+        if (picUrl != null && !picUrl.isEmpty()) {
+            ImageLoader.getInstance().loadImage(GlobalVars.GetUserPictureFullPath(picUrl), new SimpleImageLoadingListener() {
+                @Override
+                public void onLoadingComplete(String imageUri, View v, Bitmap loadedImage) {
+                    super.onLoadingComplete(imageUri, v, loadedImage);
+                    drMy = new BitmapDrawable(getResources(), loadedImage);
+                }
+            });
+        }
         drTalker = null;
         drNoImage = getResources().getDrawable(R.drawable.img_empty_myphoto);
     }

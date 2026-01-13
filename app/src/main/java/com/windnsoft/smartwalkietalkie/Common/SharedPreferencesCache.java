@@ -57,6 +57,8 @@ public class SharedPreferencesCache {
     private final static String KeyUseVoicePTT = "UseVoicePTT";
     private final static String KeyUseMediaVolume = "UseMediaVolume";
     private final static String KeyUseJoinChannelTTS = "UseJoinChannelTTS";
+    private final static String KeyUseOnCallStartNoti = "UseOnCallStartNoti";
+    private final static String KeyUseOnCallEndNoti = "UseOnCallEndNoti";
     private final static String KeyShowMySpeed = "MySpeed";
     private final static String KeyBeepOnStartTalk = "BeepOnStartTalk";
     private final static String KeyBeepOnFinishTalk = "BeepOnFinishTalk";
@@ -226,6 +228,9 @@ public class SharedPreferencesCache {
         editor.putBoolean(KeyUseMediaVolume, preference.useMediaVolume);
         editor.putBoolean(KeyUseJoinChannelTTS, preference.useJoinChannelTTS);
 
+        editor.putBoolean(KeyUseOnCallStartNoti, preference.useOnCallStartNoti);
+        editor.putBoolean(KeyUseOnCallEndNoti, preference.useOnCallEndNoti);
+
         editor.putBoolean(KeyTTS, preference.tts);
         editor.putBoolean(KeyShowMySpeed, preference.showMySpeed);
         editor.putBoolean(KeyJoinedChannel, preference.joinedChannel);
@@ -261,6 +266,8 @@ public class SharedPreferencesCache {
             preference.useVoicePtt = prefs.getBoolean(KeyUseVoicePTT, false);
             preference.useMediaVolume = prefs.getBoolean(KeyUseMediaVolume, false);
             preference.useJoinChannelTTS = prefs.getBoolean(KeyUseJoinChannelTTS, false);
+            preference.useOnCallStartNoti = prefs.getBoolean(KeyUseOnCallStartNoti, false);
+            preference.useOnCallEndNoti = prefs.getBoolean(KeyUseOnCallEndNoti, false);
 
             preference.tts = prefs.getBoolean(KeyTTS, true);
             preference.joinedChannel = prefs.getBoolean(KeyJoinedChannel, false);

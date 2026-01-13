@@ -143,8 +143,8 @@ public class IntroActivity extends Activity {
     }
 
     void checkVersion(final OnGeneralResultListener listener) {
-
-        new AsyncTask<Void, String, String>() {
+        listener.onTrue();
+/*        new AsyncTask<Void, String, String>() {
             String applicationId = "com.windnsoft.smartwalkietalkie";
 
             @Override
@@ -210,19 +210,24 @@ public class IntroActivity extends Activity {
                     listener.onTrue();
                 }
             }
-        }.execute();
+        }.execute();*/
+
     }
 
     void checkPermission() {
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // Android 13 이상
-            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                    == PackageManager.PERMISSION_DENIED) {
-                ActivityCompat.requestPermissions(this,
-                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                        RequestPermission); // RequestPermission은 int 상수
-                return;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        == PackageManager.PERMISSION_DENIED) {
+                    ActivityCompat.requestPermissions(this,
+                            new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                            RequestPermission);
+                    return;
+                }
             }
+        } catch (Exception e) {
+            WsLog.e(e.getMessage());
         }
 
         // 1) Storage: 33+는 READ_MEDIA_*, 32↓는 READ_EXTERNAL_STORAGE

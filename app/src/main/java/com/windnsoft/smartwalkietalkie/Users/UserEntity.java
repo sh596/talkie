@@ -23,6 +23,7 @@ public class UserEntity implements Parcelable {
     public Date user_join_time;
     public String fms_token;
     public String ifkey;
+    public Boolean onCall;
     public Boolean forbidden;
     public Boolean nochannel;
 
@@ -45,6 +46,8 @@ public class UserEntity implements Parcelable {
         forbidden = tmpForbidden == 0 ? null : tmpForbidden == 1;
         byte tmpNochannel = in.readByte();
         nochannel = tmpNochannel == 0 ? null : tmpNochannel == 1;
+        byte tmpOnCall = in.readByte();
+        onCall = tmpOnCall == 0 ? null : tmpOnCall == 1;
     }
 
     public static final Creator<UserEntity> CREATOR = new Creator<UserEntity>() {
@@ -79,5 +82,7 @@ public class UserEntity implements Parcelable {
         dest.writeString(this.ifkey);
         dest.writeByte(this.forbidden ? (byte) 1 : (byte) 0);
         dest.writeByte(this.nochannel ? (byte) 1 : (byte) 0);
+        dest.writeByte(this.onCall ? (byte) 1 : (byte) 0);
+
     }
 }

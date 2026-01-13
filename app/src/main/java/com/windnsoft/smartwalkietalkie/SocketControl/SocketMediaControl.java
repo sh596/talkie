@@ -116,7 +116,6 @@ public class SocketMediaControl {
         if (playerSocket == null) {
             playerSocket = new Socket(ip, port);
             playerSocket.setTcpNoDelay(true);
-            playerSocket.setReceiveBufferSize(8192);
 //            playerSocket.setKeepAlive(true);
         }
 
@@ -165,6 +164,10 @@ public class SocketMediaControl {
         WsLog.d(chatSocket+" : "+msg);
         if (chatSocket == null){
             startChatSocket();
+        }
+        if (chatSocket == null) {
+            WsLog.e("sendOp failed: chatSocket is still null.");
+            return;
         }
         if (writer == null)
             writer = new BufferedWriter(new OutputStreamWriter(chatSocket.getOutputStream()));
@@ -478,8 +481,13 @@ public class SocketMediaControl {
 
     public void clearPlayerInputStream() {
         try {
-            if (playerSocket != null)
+            if (playerSocket != null){
+                int initialSize = playerSocket.getInputStream().available();
+                WsLog.d("== [Buffer Check] Before Flush: " + initialSize + " bytes waiting");
+                WsLog.d("clear");
                 cleanInputStream(playerSocket.getInputStream());
+                WsLog.d("== [Buffer Check] Before Flush: " + playerSocket.getInputStream().available() + " bytes waiting");
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -550,10 +558,7 @@ public class SocketMediaControl {
         }
         if (playerSocket == null || playerSocket.isClosed())
             startPlaySocket();
-        audioPlayer.startPlay(new BufferedInputStream(
-                playerSocket.getInputStream(),
-                2048  // 작은 버퍼로 지연 감소
-        ));
+        audioPlayer.startPlay(playerSocket.getInputStream());
     }
 
     /**

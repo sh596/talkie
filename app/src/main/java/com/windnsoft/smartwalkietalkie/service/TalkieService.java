@@ -91,6 +91,7 @@ import com.windnsoft.smartwalkietalkie.Individual.IndividualClass;
 import com.windnsoft.smartwalkietalkie.MainActivity;
 import com.windnsoft.smartwalkietalkie.MediaControl.AACPlayer;
 import com.windnsoft.smartwalkietalkie.MediaControl.HotWordManager;
+import com.windnsoft.smartwalkietalkie.MediaControl.SilentPlayer;
 import com.windnsoft.smartwalkietalkie.R;
 import com.windnsoft.smartwalkietalkie.Receiver.NetworkStateReceiver;
 import com.windnsoft.smartwalkietalkie.Receiver.WtCallReceiver;
@@ -134,6 +135,7 @@ public class TalkieService extends Service {
 
     public void openUserInfo() {
         socketInstance().sendOpInThread(buildOpStr(OperaterCode.OpUsersInfoInChannel, false));
+//        onCall(true);
     }
 
     public void openIndividualUser() {
@@ -364,7 +366,7 @@ public class TalkieService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
-
+        SilentPlayer.getInstance().stop();
         HotWordManager.getInstance(this).stopListening();
         isDestroyed = true;
         WsLog.i("[TalkieService] onDestroy");
@@ -492,7 +494,8 @@ public class TalkieService extends Service {
                         break;
                     case OperaterCode.OpPublishStarted:
                     case OperaterCode.OpPublicationUnderway:
-                        startSubscribe(op);
+                        if(op.user.id != SharedPreferencesCache.getCurrentUser().id)
+                            startSubscribe(op);
                         break;
                     case OperaterCode.OpPublishFinished:
                         cancelRequestTimeout();
@@ -534,6 +537,21 @@ public class TalkieService extends Service {
                         break;
                     case OperaterCode.OpTalkerInfo:
                         broadcastOp(State.HEARING,op,-1);
+                        break;
+                    case OperaterCode.OpUserOnCallReceive:
+                        if (op.user.id == SharedPreferencesCache.getCurrentUser().id) {
+                            break;
+                        }
+                        if (WtCallReceiver.isOnCall()) {
+                            break;
+                        }
+                        if(op.user.onCall){
+                            if(SharedPreferencesCache.getPreference().useOnCallStartNoti)
+                                TTSClass.ttsInstecne().speech(op.user.user_nickname +" 전화 중");
+                        }else{
+                            if(SharedPreferencesCache.getPreference().useOnCallEndNoti)
+                                TTSClass.ttsInstecne().speech(op.user.user_nickname +" 전화 종료");
+                        }
                         break;
                 }
             }
@@ -586,14 +604,16 @@ public class TalkieService extends Service {
         i.putExtra(EXTRA_EMERGENCY_BLINK, true);
         sendLocalBroadcast(i);
     }
-    private void onCall(){
+    private void onCall(boolean isCall){
         OperatorEntity op = new OperatorEntity();
         op.code =OperaterCode.OpOnCallUser;
+        op.cid = GlobalVars.ChannelId;
         op.user = SharedPreferencesCache.getCurrentUser();
-        op.onCall = true;
+        op.user.user_nickname = resolveNickname();
+        op.user.onCall = isCall;
         try {
-            socketInstance().sendOp(buildOpStr(op));
-        } catch (IOException e) {
+            socketInstance().sendOpInThread(buildOpStr(op));
+        } catch (Exception e) {
             WsLog.e(e.toString());
         }
     }
@@ -683,6 +703,7 @@ public class TalkieService extends Service {
                                     switch (res.code) {
                                         case CodeOk:
 
+                                            SilentPlayer.getInstance().play();
                                             GlobalVars.ChannelId = channelsEntity.id + "";
                                             GlobalVars.ChannelTitle = channelsEntity.channel_title;
                                             if(channelsEntity.channel_duration == 0){
@@ -764,8 +785,6 @@ public class TalkieService extends Service {
     }
 
     public void startSubscribe(@Nullable OperatorEntity op){
-        initAudio();
-        checkSpeakerPhone();
         reconnectAttempt = 0;
         reconnecting = false;
         publishTimer.removeCallbacksAndMessages(null);
@@ -779,17 +798,26 @@ public class TalkieService extends Service {
             WsLog.w("OnCall");
             if (socketInstance().isPlaying()) socketInstance().pausePlayer();
         } else {
-            socketInstance().clearPlayerInputStream();
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    checkSpeakerPhone();
 
-            if (SharedPreferencesCache.getPreference().beepOnStartTalk) {
-                playBeepStartAsync();
-            }
+                    if (SharedPreferencesCache.getPreference().beepOnStartTalk) {
+                        new Thread(() -> playBeepStartAsync()).start();
+                    }
 
-            try {
-                socketInstance().startPlay();
-            } catch (IOException e) {
-                WsLog.e(e.toString());
-            }
+                    try {
+                        socketInstance().clearPlayerInputStream();
+                        socketInstance().startPlay();
+                    } catch (IOException e) {
+                        WsLog.e(e.toString());
+                    }
+
+                }
+            }).start();
+
+
         }
         startSubscribeRemain(op);
         if(op != null && op.user != null){
@@ -821,50 +849,33 @@ public class TalkieService extends Service {
     }
 
     private void playBeepStartAsync() {
-        new Thread(() -> {
-            String startSound = SharedPreferencesCache.getPreference().startSound;
-            if(WtCallReceiver.isOnCall()){
-                return;
-            }
-            if (startSound.equals("기본")) {
-                BeepSoundOperator.getInstance().SoundPoolKeyOnPlay();
-            } else {
-                playNotificationSound(true);
-            }
-        }).start();
+        String startSound = SharedPreferencesCache.getPreference().startSound;
+        if(WtCallReceiver.isOnCall()){
+            return;
+        }
+        if (startSound.equals("기본")) {
+            BeepSoundOperator.getInstance().SoundPoolKeyOnPlay();
+        } else {
+            playNotificationSound(true);
+        }
     }
 
     private void playBeepStopAsync() {
-        new Thread(() -> {
-            PreferenceEntity preference = SharedPreferencesCache.getPreference();
-            String finishSound = preference.finishSound;
-            if(!preference.beepOnFinishTalk) {
-                return;
-            }
-            if(WtCallReceiver.isOnCall()){
-                return;
-            }
-            if (finishSound.equals("기본")) {
-                BeepSoundOperator.getInstance().SoundPoolKeyOffPlay();
-            } else {
-                playNotificationSound( false);
-            }
-        }).start();
+        PreferenceEntity preference = SharedPreferencesCache.getPreference();
+        String finishSound = preference.finishSound;
+        if(!preference.beepOnFinishTalk) {
+            return;
+        }
+        if(WtCallReceiver.isOnCall()){
+            return;
+        }
+        if (finishSound.equals("기본")) {
+            BeepSoundOperator.getInstance().SoundPoolKeyOffPlay();
+        } else {
+            playNotificationSound( false);
+        }
     }
 
-    void initAudio(){
-        if (AACPlayer.instence().getPlayer() == null) {
-            // audioTrack이 null이면 초기화
-            AACPlayer.instence().initAudioTrack();
-        }
-        if (!AACPlayer.instence().isPlaying()) {
-            AACPlayer.instence().stopPlay();
-        }
-        // audioTrack이 제대로 초기화되지 않으면 호출하지 않도록 추가 체크
-        if (AACPlayer.instence().getPlayer() == null) {
-            Log.e("AACPlayer", "AudioTrack initialization failed!");
-        }
-    }
     void checkSpeakerPhone(){
         if(myBlu || myEar){
             audioManager.setSpeakerphoneOn(false);
@@ -876,12 +887,9 @@ public class TalkieService extends Service {
     }
 
     public void startPublishing() {
-        initAudio();
         checkSpeakerPhone();
         reconnectAttempt = 0;
         reconnecting = false;
-        onCall();
-
         enableMic = false;
         micDelayHandler.removeMessages(0);
         setState(State.TALKING);
@@ -908,7 +916,7 @@ public class TalkieService extends Service {
         }
 
         // [핵심 수정] 비프음이 있으면 딜레이를 주어 소리가 묻히지 않게 함
-        long recordStartDelay = playBeep ? 400L : 0L;
+        long recordStartDelay =  0L;
 
         // Handler를 사용하여 startRecord 시점을 뒤로 미룸
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -949,13 +957,15 @@ public class TalkieService extends Service {
         broadcastResetCallerInfo();
 
         maybeStopForeground();
+        AACPlayer.instence().initAudio();
+
     }
     public void stopPublishing(){
+
         playBeepStopAsync();
 
         work.post(() -> safeRun(() -> {
             stopRecordHandler.sendEmptyMessageDelayed(1, 900);
-
         }));
         micDelayHandler.removeMessages(0);
         publishTimer.removeCallbacksAndMessages(null);
@@ -1172,6 +1182,7 @@ public class TalkieService extends Service {
 
         sendLocalBroadcast(i);
     }
+
     private void broadcastCallerInfo(State s, ChannelsEntity channel){
         Intent i = createStateIntent(s);
         i.putExtra(EXTRA_CHANNEL_BUTTON, getString(R.string.channel));
@@ -1282,11 +1293,17 @@ public class TalkieService extends Service {
     }
 
     private boolean phoneCallRegistered = false;
+    private boolean isPhoneCall = false;
     private void registerPhoneCall(){
         if(phoneCallRegistered) return;
         WtCallReceiver.setCallEventHandler(new Handler(Looper.getMainLooper(), (Message msg) -> {
             switch (msg.what){
                 case WtCallReceiver.CallEvent_CallStarted:
+                    WsLog.d("CallStart :" + WtCallReceiver.isOnCall);
+                    if(!isPhoneCall){
+                        onCall(true);
+                        isPhoneCall = true;
+                    }
                     switch (state){
                         case TALKING:
                             WsLog.v("stop talking");
@@ -1310,15 +1327,29 @@ public class TalkieService extends Service {
                     }
                     break;
                 case WtCallReceiver.CallEvent_CallEnded: {
+                    WsLog.d("CallEnd");
+
+                    if(state != State.TALKING){
+                        if(isPhoneCall){
+                            onCall(false);
+                            isPhoneCall = false;
+                        }
+                    }
 
                     if(state == State.HEARING){
                         WsLog.v("start hearing");
-                        work.post(() ->
-                            safeRun(() ->
-                            {
-                                try { Thread.sleep(1000); } catch (InterruptedException ignored) {}
-                                try { socketInstance().startPlay(); } catch (IOException ignored) {}
-                            }));
+                        new Thread() {
+                            @Override
+                            public void run() {
+                                try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
+                                try {
+                                    socketInstance().clearPlayerInputStream();
+                                    socketInstance().startPlay();
+                                } catch (Exception e) {
+                                    WsLog.e(e.toString());
+                                }
+                            }
+                        }.start();
                     }
                     break;
                 }
@@ -1757,7 +1788,7 @@ public class TalkieService extends Service {
             audioManager.startBluetoothSco();
         }
 
-        work.postDelayed(() -> runAfterScoReady(action), 200);
+        work.postDelayed(() -> runAfterScoReady(action), 50);
     }
 
 
@@ -1781,4 +1812,5 @@ public class TalkieService extends Service {
         if(SharedPreferencesCache.getPreference().tts)
             TTSClass.ttsInstecne().speech(text + getString(R.string.indi_text));
     }
+
 }

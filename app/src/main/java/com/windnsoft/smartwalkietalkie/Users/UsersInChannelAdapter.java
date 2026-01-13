@@ -36,6 +36,7 @@ public class UsersInChannelAdapter extends RecyclerView.Adapter {
         final UserEntity user = items.get(position);
         UsersInChannelViewHolder holder = (UsersInChannelViewHolder) viewHolder;
         holder.name.setText(String.valueOf(user.user_nickname));
+        holder.image.setVisibility(user.onCall ? View.VISIBLE : View.INVISIBLE);
     }
 
     @Override

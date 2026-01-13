@@ -1,10 +1,5 @@
 package com.windnsoft.smartwalkietalkie.Bluetooth;
 
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.ACTION_STATE;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.EARPHONE_STATE;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.EXTRA_MY_EARPHONE;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.EXTRA_MY_EARPHONE_BT;
-import static com.windnsoft.smartwalkietalkie.service.TalkieService.EXTRA_STATE;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
