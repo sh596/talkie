@@ -37,11 +37,9 @@ public class MicViewInFloating extends MicView {
 
         if (_State == StateEnum.HEARING) {
             if (drTalker != null) {
-                drTalker.setBounds(rcBounds);
-                drTalker.draw(canvas);
+                drawCenterCrop(canvas, drTalker, rcBounds);
             } else {
-                drNoImage.setBounds(rcBounds);
-                drNoImage.draw(canvas);
+                drawCenterCrop(canvas, drNoImage, rcBounds);
             }
             if (emergency) {
                 drEmergency.setBounds(rcBounds);
@@ -49,11 +47,9 @@ public class MicViewInFloating extends MicView {
             }
         }else if (_State == StateEnum.TALKING) {
             if (drMy != null) {
-                drMy.setBounds(rcBounds);
-                drMy.draw(canvas);
+                drawCenterCrop(canvas, drMy, rcBounds);
             } else {
-                drNoImage.setBounds(rcBounds);
-                drNoImage.draw(canvas);
+                drawCenterCrop(canvas, drNoImage, rcBounds);
             }
         }
 
@@ -113,7 +109,7 @@ public class MicViewInFloating extends MicView {
             });
         }
         drTalker = null;
-        drNoImage = getResources().getDrawable(R.drawable.img_empty_myphoto);
+        drNoImage = getResources().getDrawable(R.drawable.logo);
     }
 
     void releaseDrawables() {

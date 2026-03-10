@@ -1,7 +1,8 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -95,10 +96,10 @@
                 android:id="@+id/tkIndividualChannelBt"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/xml_btn_default"
                 android:fontFamily="@font/suit_b"
+                android:layout_marginEnd="8dp"
                 android:text="@string/btn_Indivisual"
                 android:textColor="#fff"
                 android:textSize="20dp" />
@@ -107,12 +108,12 @@
                 android:id="@+id/tkTripBt"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="12dp"
                 android:layout_weight="1"
-                android:background="@drawable/xml_btn_default"
                 android:fontFamily="@font/suit_b"
+                android:background="@drawable/xml_btn_default"
+                android:layout_marginEnd="8dp"
                 android:text="여행"
-                android:textColor="#fff"
+                android:textColor="#Fff"
                 android:textSize="20dp" />
             <Button
                 android:id="@+id/tkCallSmsBt"
@@ -130,7 +131,6 @@
                 android:id="@+id/tkShutdownBt"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/xml_btn_shutdown"
                 android:fontFamily="@font/suit_b"
@@ -179,8 +179,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:paddingHorizontal="20dp">
 
@@ -207,28 +206,104 @@
                 android:textStyle="bold"
                 android:visibility="gone" />
 
-            <ImageView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/tkMapBt"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:src="@drawable/map"
-                />
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/traffic_report"
-                />
+                android:layout_weight="1"
+                android:gravity="center"
+                android:visibility="visible"
+                android:orientation="vertical">
 
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/traffic_report"
-                />
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/map" />
 
-            <ImageView
-                android:layout_width="wrap_content"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="교통지도"
+                    android:layout_marginTop="4dp"
+                    android:textColor="#9D9D9D"
+                    android:textSize="14dp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/suit_b"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tkTrafficTipBtn"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:src="@drawable/traffic_report"
-                />
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:gravity="center">
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/tbn"
+                    />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#9d9d9d"
+                    android:layout_marginTop="4dp"
+                    android:textStyle="bold"
+                    android:textSize="14dp"
+                    android:fontFamily="@font/suit_b"
+                    android:text="교통방송"/>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+                <ImageView
+                    android:id="@+id/tkChannelsBt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/channel"
+                    />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#9D9D9D"
+                    android:textStyle="bold"
+
+                    android:layout_marginTop="4dp"
+                    android:textSize="14dp"
+                    android:fontFamily="@font/suit_b"
+                    android:text="채널"/>
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/tkShowSound"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:src="@drawable/sound"
+                    />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#9D9D9D"
+                    android:textStyle="bold"
+
+                    android:layout_marginTop="4dp"
+                    android:textSize="14dp"
+                    android:fontFamily="@font/suit_b"
+                    android:text="음량"/>
+            </LinearLayout>
             <Button
                 android:id="@+id/tkCreateChannelBt"
                 android:layout_width="0dp"
@@ -238,72 +313,18 @@
                 android:background="@drawable/xml_btn_default"
                 android:fontFamily="@font/suit_b"
                 android:text="채널 생성"
+                android:visibility="gone"
                 android:textColor="#fff"
                 android:textSize="20dp" />
 
-
-            <Button
-                android:id="@+id/tkChannelsBt"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/xml_btn_channel_info"
-                android:fontFamily="@font/suit_b"
-                android:text="@string/channel"
-                android:textColor="#FFFFFFFF"
-                android:textSize="20dp" />
 
         </LinearLayout>
 
         <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="0.3" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:weightSum="740">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="10" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/volume" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="660"
-                    android:orientation="vertical">
-
-                    <SeekBar
-                        android:id="@+id/tkVolumeSeek"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:indeterminate="false"
-                        android:max="100"
-                        android:maxHeight="4dp"
-                        android:minHeight="4dp"
-                        android:progress="100"
-                        android:progressDrawable="@drawable/xml_seekbar_progress2"
-                        android:splitTrack="false"
-                        android:thumb="@drawable/thumb" />
-
-                </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
+            android:layout_weight="0.3"
+            android:visibility="gone"/>
 
         <Space
             android:layout_width="match_parent"
@@ -321,36 +342,47 @@
         -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1.3"
+            android:layout_height="wrap_content"
             android:background="#161616"
             android:gravity="center"
             android:orientation="horizontal">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="740"
-                android:orientation="vertical"
-                android:weightSum="110">
+                android:orientation="vertical">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:paddingVertical="8dp"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tkChannelNameTv"
+                    <com.windnsoft.smartwalkietalkie.Common.ScrollingTextView
+                        android:id="@+id/tkTalkerName"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:fontFamily="@font/suit_b"
                         android:gravity="center"
                         android:maxLines="1"
-                        android:text="채널 이름"
-                        android:textColor="#F5BB10"
-                        android:textSize="20dp"
+                        android:text=""
+                        android:textColor="#FCCC00"
+                        android:textSize="32dp"
+                        app:marqueeSpeed="2.0"
                         android:textStyle="bold" />
 
+                    <com.windnsoft.smartwalkietalkie.Common.ScrollingTextView
+                        android:id="@+id/tkTalkerAddress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/suit_b"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text=""
+                        android:textColor="#fff"
+                        android:textSize="20dp"
+                        app:marqueeSpeed="2.0"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -386,7 +418,6 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginHorizontal="20dp"
             android:layout_weight="1"
             android:orientation="horizontal">
             <Button
@@ -394,13 +425,29 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="234"
-                android:layout_marginEnd="12dp"
+                android:layout_marginHorizontal="12dp"
                 android:background="@drawable/xml_btn_default"
                 android:fontFamily="@font/suit_b"
                 android:text="@string/UserCountInChannel"
                 android:textAppearance="?android:attr/textAppearanceMediumInverse"
                 android:textColor="#FFFFFFFF"
                 android:textSize="20dp" />
+
+
+
+            <Button
+                android:id="@+id/tkTimeRemainsBt"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="234"
+                android:background="@drawable/xml_btn_default"
+                android:fontFamily="@font/suit_b"
+                android:text="60"
+
+                android:textAppearance="?android:attr/textAppearanceLargeInverse"
+                android:textColor="#5E8ECF"
+                android:textSize="22dp" />
 
             <FrameLayout
                 android:layout_width="0dp"
@@ -423,22 +470,6 @@
                     android:textSize="20dp"
                     android:textStyle="bold" />
             </FrameLayout>
-
-            <Button
-                android:id="@+id/tkTimeRemainsBt"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="12dp"
-                android:layout_weight="234"
-                android:background="@drawable/xml_btn_default"
-                android:fontFamily="@font/suit_b"
-                android:text="60"
-
-                android:textAppearance="?android:attr/textAppearanceLargeInverse"
-                android:textColor="#5E8ECF"
-                android:textSize="22dp" />
-
-
 
 
         </LinearLayout>
@@ -494,9 +525,32 @@
                     android:text="@string/btn_share"
                     android:textColor="#FFFFFF"
                     android:textSize="14sp"
+                    android:visibility="gone"
                     android:textStyle="bold"/>
 
             </FrameLayout>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|right"
+                android:layout_marginEnd="8dp"
+                android:backgroundTint="#00000000"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                >
+                <TextView
+                    android:id="@+id/tkClock"
+                    android:padding="8dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="13:00"
+                    android:textColor="#FCCC00"
+                    android:textSize="28dp"
+                    android:fontFamily="@font/suit_b"
+                    android:textStyle="bold"
+                    />
+            </androidx.cardview.widget.CardView>
 
         </FrameLayout>
 
@@ -532,7 +586,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_weight="1.5"
                 android:gravity="center"
                 android:orientation="horizontal">
 
@@ -554,24 +608,24 @@
                 android:layout_width="0dp"
                 android:gravity="center"
                 android:visibility="visible"
-                android:layout_height="wrap_content">
+                android:layout_height="match_parent">
                 <TextView
                     android:id="@+id/tkTalkerEarphoneTxt"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/earphonestate"
-                    android:visibility="invisible"
+                    android:visibility="gone"
                     android:fontFamily="@font/suit_b"
                     android:textColor="#fff"
                     android:textSize="20dp"/>
 
                 <ImageView
                     android:id="@+id/tkTalkerBluetoothImg"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:layout_marginStart="8dp"
                     android:layout_marginVertical="8dp"
-                    android:visibility="invisible"
+                    android:visibility="gone"
                     android:contentDescription="bluetooth status"
                     android:src="@drawable/bluetooth_on"
                     tools:ignore="HardcodedText" />
@@ -607,12 +661,12 @@
 
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:layout_weight="1.5"
                 android:gravity="center"
                 android:orientation="horizontal">
 
-                <TextView
+                <com.windnsoft.smartwalkietalkie.Common.ScrollingTextView
                     android:id="@+id/tkMySpeedTxt"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -621,17 +675,18 @@
                     android:textColor="#5E8ECF"
                     android:textSize="20dp"
                     android:textStyle="bold"
-                    tools:text="0 Km/h" />
+                    tools:text="속도표시OFF" />
 
             </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/tkMyEarphoneLayout"
-                android:layout_weight="1"
+                android:layout_weight="0.8"
                 android:layout_width="0dp"
                 android:gravity="center"
                 android:visibility="visible"
-                android:layout_height="wrap_content">
+                android:layout_marginVertical="8dp"
+                android:layout_height="match_parent">
                 <TextView
                     android:id="@+id/tkMyEarphoneTxt"
                     android:layout_width="wrap_content"
@@ -639,16 +694,14 @@
                     android:text="@string/earphonestate"
                     android:fontFamily="@font/suit_b"
                     android:textColor="#fff"
-                    android:visibility="invisible"
+                    android:visibility="gone"
                     android:textSize="20dp"/>
 
                 <ImageView
                     android:id="@+id/tkBluetoothImg"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginVertical="8dp"
-                    android:visibility="invisible"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
                     android:contentDescription="bluetooth status"
                     android:src="@drawable/bluetooth_on"
                     tools:ignore="HardcodedText" />
@@ -679,17 +732,42 @@
                 android:textStyle="bold"
                 android:visibility="invisible" />
 
-            <TextView
-                android:id="@+id/tkTalkerTxt"
+            <com.windnsoft.smartwalkietalkie.Common.ScrollingTextView
+                android:id="@+id/tkChannelNameTv"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fontFamily="@font/suit_b"
                 android:gravity="center"
-                android:maxLines="2"
-                android:textColor="#F5BB10"
-                android:textSize="20dp"
+                android:maxLines="1"
+                android:textColor="#fff"
+                android:textSize="32dp"
                 android:textStyle="bold"
                 tools:text="주소/닉네임" />
+
+            <LinearLayout
+                android:id="@+id/tkTimeExtensionBt"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="20dp"
+                android:visibility="invisible"
+                android:background="@drawable/xml_btn_time_extension">
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:src="@drawable/clock"
+                    android:layout_marginEnd="12dp"
+                    />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="시간 연장하기"
+                    android:textSize="32dp"
+                    android:fontFamily="@font/suit_b"
+                    android:textStyle="bold"
+                    android:textColor="#fff"/>
+            </LinearLayout>
         </FrameLayout>
 
         <!--
@@ -729,4 +807,44 @@
              &ndash;&gt;
         </ImageView>-->
 
-</RelativeLayout>
+    <LinearLayout
+        android:id="@+id/tkSoundBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_marginEnd="8dp"
+        android:visibility="gone"
+        android:layout_gravity="center|end">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginBottom="8dp"
+            android:src="@drawable/sound" />
+
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="280dp">
+
+            <SeekBar
+                android:id="@+id/tkVolumeSeek"
+                android:layout_width="280dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="false"
+                android:max="100"
+                android:maxHeight="36dp"
+                android:minHeight="36dp"
+                android:paddingStart="22dp"
+                android:paddingEnd="22dp"
+                android:progress="50"
+                android:progressDrawable="@drawable/xml_seekbar_progress2"
+                android:rotation="270"
+                android:splitTrack="false"
+                android:thumb="@drawable/thumb" />
+        </FrameLayout>
+    </LinearLayout>
+
+
+</FrameLayout>

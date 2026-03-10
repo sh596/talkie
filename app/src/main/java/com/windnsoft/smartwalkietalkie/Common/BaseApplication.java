@@ -13,6 +13,7 @@ import android.util.DisplayMetrics;
 
 import androidx.annotation.NonNull;
 
+import com.naver.maps.map.NaverMapSdk;
 import com.windnsoft.smartwalkietalkie.General.WsLog;
 import com.windnsoft.smartwalkietalkie.MainActivity;
 import com.windnsoft.smartwalkietalkie.service.ForegroundNotiService;
@@ -61,6 +62,8 @@ public class BaseApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
+        NaverMapSdk.getInstance(this).setClient(
+                new NaverMapSdk.NcpKeyClient("xj7m4gief6"));
         if (instance == null) instance = this;
         WsLog.init(this);
     }

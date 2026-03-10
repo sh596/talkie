@@ -5,6 +5,10 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 
+import com.windnsoft.smartwalkietalkie.General.WsLog;
+
+import java.util.ArrayList;
+
 
 /**
  * Created by Windn(Windnsoft@gmail.com) on 2016.
@@ -42,6 +46,7 @@ public class GlobalVars {
     public final static float EncodeBuffersizeMultiplier = 1.f;
 
     public static int PublishLimitTime = 60;
+    public static ArrayList<Long> alreadyLeaveUserList = new ArrayList<>();
 
     public final static String IntentKeyMediaButton = "windnsoft.smartwalkietalkie.mediabutton";
     public final static String IntentKeySeecodeBtnRelease = "windnsoft.smartwalkietalkie.seecoderelease";
@@ -60,7 +65,8 @@ public class GlobalVars {
     }
 
     public static String GetUserPictureFullPath(String filename) {
-        return Protocol + "://" + Domain + "/" + PathUserPicturePath + "/" + filename;
+        String url = Protocol + "://" + Domain + "/" + PathUserPicturePath + "/" + filename;
+        return url;
     }
 
     public static final int GcmChannelPublished = 101;

@@ -17,6 +17,6 @@ public class IndividualClass {
     public static String buildChannelTitle(UserEntity curUser) {
         String nick = SharedPreferencesCache.getChannelNickname(GlobalVars.ChannelId);
         if (nick.isEmpty()) nick = curUser.user_nickname;
-        return BaseApplication.getApplication().getString(R.string.indi_text) + " (" + nick + ")";
+        return BaseApplication.getApplication().getString(R.string.indi_text) + "(" + nick + ")";
     }
 }

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="20dp"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@drawable/popup_title"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="215dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingLeft="85dp">
+
+            <TextView
+                android:id="@+id/listsTitleTxt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/traffic"
+                android:textAppearance="?android:attr/textAppearanceLarge" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="85dp"
+            android:layout_height="match_parent"
+            android:gravity="left|center_vertical">
+
+            <Button
+                android:id="@+id/listsCloseBt"
+                android:layout_width="68dp"
+                android:layout_height="36dp"
+                android:background="@drawable/xml_btn_close"
+                android:text="@string/btn_close"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textColor="@color/White" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+<!--
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="8dp"
+        android:orientation="horizontal"
+        android:background="#D2DEEF">
+
+        <TextView
+            android:id="@+id/trafficTipNumber"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:gravity="left|center"
+            android:text="한국도로교통공사 1588-2504"
+            android:textStyle="bold"
+            android:textColor="@color/Black"
+            android:textAppearance="?android:attr/textAppearanceMedium" />
+    </LinearLayout>
+-->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/trafficTipNumberList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/White"
+        app:layoutManager="LinearLayoutManager"
+        tools:listitem="@layout/list_item_traffic_tip" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/popup_tail"
+        android:backgroundTint="#D2DEEF"
+        android:orientation="vertical">
+
+    </LinearLayout>
+
+</LinearLayout>

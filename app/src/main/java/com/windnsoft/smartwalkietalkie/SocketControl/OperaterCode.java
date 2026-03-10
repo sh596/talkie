@@ -41,6 +41,9 @@ public class OperaterCode {
     public static final int OpIndividualAccept = 53;
     public static final int OpIndividualReject = 54;
     public static final int OpUserOnCallReceive = 55;
+    public static final int OpUserLocation = 58;
+
+    public static final int OpSendLocation = 57;
 
 
     public static final int OpOnCallUser = 510;

@@ -45,7 +45,7 @@ public class CallSmsListAdapter extends RecyclerView.Adapter {
         final PhonebookReader.Member member = items.get(position);
         CallSmsListViewHolder holder = (CallSmsListViewHolder) viewHolder;
         holder.name.setText(member.name);
-        holder.phone.setText(member.mobilePhone);
+//        holder.phone.setText(member.mobilePhone);
         holder.view.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

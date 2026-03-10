@@ -23,4 +23,11 @@ public class Utils {
 
         }
     }
+    public static String resolveNickname() {
+        String nickname = SharedPreferencesCache.getChannelNickname(GlobalVars.ChannelId);
+        if (nickname.isEmpty()) {
+            nickname = SharedPreferencesCache.getCurrentUser().user_nickname;
+        }
+        return nickname;
+    }
 }

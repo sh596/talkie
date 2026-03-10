@@ -186,14 +186,24 @@
                             android:background="@color/bgBrightBlue"
                             android:gravity="center"
                             android:weightSum="760">
+                            <FrameLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                >
+                                <ImageView
+                                    android:id="@+id/prefPhoto"
+                                    android:layout_width="200dp"
+                                    android:layout_height="200dp"
+                                    android:scaleType="centerCrop"
+                                    android:src="@drawable/img_empty_myphoto"/>
+                                <ImageView
+                                    android:id="@+id/prefPhotoFrame"
+                                    android:layout_width="200dp"
+                                    android:layout_height="200dp"
+                                    android:scaleType="centerCrop"
+                                    android:src="@drawable/img_frame"/>
 
-                            <ImageView
-                                android:id="@+id/prefPhoto"
-                                android:layout_width="200dp"
-                                android:layout_height="200dp"
-                                android:background="@drawable/img_empty_myphoto"
-                                android:scaleType="fitXY"
-                                android:src="@drawable/img_frame"/>
+                            </FrameLayout>
                         </LinearLayout>
 
                         <LinearLayout
@@ -1143,6 +1153,116 @@
                                     android:textOn="@string/btn_on"/>
                             </LinearLayout>
                         </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical"
+                            android:visibility="visible">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_time_extension_btn"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefTimeExtension"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/White"
+                            android:orientation="vertical"
+                            android:visibility="visible">
+                        </View>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/bgBrightBlue"
+                            android:minHeight="50dp"
+                            android:orientation="horizontal"
+                            android:weightSum="760">
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="30"/>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="560"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/pref_traffic_tip"
+                                    android:textAppearance="?android:attr/textAppearanceLarge"/>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="170"
+                                android:gravity="left|center_vertical"
+                                android:orientation="vertical"
+                                android:weightSum="109">
+
+                                <ToggleButton
+                                    android:textSize="16dp"
+                                    android:id="@+id/prefTrafficTip"
+                                    android:layout_width="55dp"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/xml_btn_onoff"
+                                    android:checked="true"
+                                    android:textOff="@string/btn_off"
+                                    android:textOn="@string/btn_on"/>
+                            </LinearLayout>
+                        </LinearLayout>
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
@@ -1322,6 +1442,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:textAppearance="?android:attr/textAppearanceLarge"
                                 android:text="위치정보를 켜면 채널 멤버들에게 내 위치가 표시됩니다"/>
                         </LinearLayout>
 

@@ -26,7 +26,7 @@ public class LocationSpeed implements LocationListener {
     OnChangeSpeedListener listener;
     LocationManager locationManager;
     boolean flagRunning = false;
-    int minTime = 10000;
+    int minTime = 1000;
     int minDistance = 0;
     Location lastLocation;
     int speed;
@@ -72,8 +72,29 @@ public class LocationSpeed implements LocationListener {
 
     @Override
     public void onLocationChanged(Location location) {
+        float currentSpeed = 0f;
+        // GPS가 제공하는 속도 정보 우선 사용
+        if (location.hasSpeed()) {
+            currentSpeed = location.getSpeed();
+        } else {
+            // 속도 정보가 없으면 직접 계산
+            if (lastLocation != null) {
+                float dist = lastLocation.distanceTo(location);
+                long timeDelta = location.getTime() - lastLocation.getTime();
+                if (timeDelta > 0) {
+                    currentSpeed = dist / (timeDelta / 1000f);
+                }
+            }
+        }
+
+        // GPS 드리프트(오차)로 인한 미세한 움직임 무시 (0.5m/s ≈ 1.8km/h 미만은 0으로 처리)
+        if (currentSpeed < 0.5f) {
+            currentSpeed = 0f;
+        }
+
+        speed = Math.round(transKilometersPerHour(currentSpeed));
         setLastLocation(location);
-        speed = Math.round(transKilometersPerHour(location.getSpeed()));
+
         if (listener != null)
             listener.onChangeSpeed(speed);
 
@@ -92,7 +113,7 @@ public class LocationSpeed implements LocationListener {
     }
 
     public static float transKilometersPerHour(float speed) {
-        return Math.round((speed * 3600) / 1000);
+        return speed * 3.6f;
     }
 
     void setLastLocation(Location lastLocation) {

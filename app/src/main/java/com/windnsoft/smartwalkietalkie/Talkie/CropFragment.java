@@ -2,7 +2,6 @@ package com.windnsoft.smartwalkietalkie.Talkie;
 
 import android.app.DialogFragment;
 import android.graphics.Bitmap;
-import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -56,7 +55,7 @@ public class CropFragment extends DialogFragment implements View.OnClickListener
         cropImageView = (CropImageView) view.findViewById(R.id.cropImageView);
         if (imageUri != null && cropImageView != null) {
             try {
-                cropImageView.setAspectRatio(1,1);
+                cropImageView.setFixedAspectRatio(false);
                 cropImageView.setImageUriAsync(imageUri);
             }catch (Exception e){
                 Toast.makeText(getActivity(),"잘못된 동작입니다", Toast.LENGTH_SHORT).show();
@@ -69,13 +68,7 @@ public class CropFragment extends DialogFragment implements View.OnClickListener
         // 좌우 반전 버튼
         Button flipH = view.findViewById(R.id.btnRevert);
         flipH.setOnClickListener(v -> {
-            Bitmap bmp = cropImageView.getCroppedImage();
-            if (bmp != null) {
-                Matrix matrix = new Matrix();
-                matrix.preScale(-1f, 1f); // 좌우 반전
-                Bitmap flipped = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), matrix, true);
-                cropImageView.setImageBitmap(flipped);
-            }
+            cropImageView.flipImageHorizontally();
         });
 
         // 상하 반전 버튼

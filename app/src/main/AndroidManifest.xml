@@ -82,6 +82,9 @@
         android:usesCleartextTraffic="true"
         tools:replace="android:label">
 
+        <meta-data
+            android:name="com.naver.maps.map.NCP_KEY_ID"
+            android:value="xj7m4gief6" />
         <activity
             android:name=".IntroActivity"
             android:exported="true"
@@ -102,6 +105,13 @@
                 <data
                     android:scheme="smartwalkietalkie"
                     android:host="channel" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="gangguenhee.github.io" android:pathPrefix="/land/index.html" />
             </intent-filter>
         </activity>
 
@@ -132,6 +142,7 @@
             android:name=".MainActivity"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
             android:taskAffinity="" />
         <activity
             android:name="com.canhub.cropper.CropImageActivity"

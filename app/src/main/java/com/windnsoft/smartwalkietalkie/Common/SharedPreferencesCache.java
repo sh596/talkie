@@ -45,6 +45,8 @@ public class SharedPreferencesCache {
     private final static String KeyPreference = "Preference";
     public final static String KeyAutoLogin = "AutoLogin";
     public final static String KeyFloating = "Floating";
+    public final static String KeyTimeExtension = "TimeExtension";
+    public final static String KeyTrafficTip = "TrafficTip";
     public final static String KeyFloatingButtonSize = "FloatingButtonSize";
 
     public final static String KeyStartSound = "StartSound";
@@ -237,6 +239,8 @@ public class SharedPreferencesCache {
         editor.putBoolean(KeyShowPhotoAnimation, preference.showPhotoAnimation);
         editor.putBoolean(KeyShowLocation, preference.showAddress);
         editor.putBoolean(KeyFloating, preference.showFloating);
+        editor.putBoolean(KeyTimeExtension, preference.useTimeExtension);
+        editor.putBoolean(KeyTrafficTip, preference.showTrafficTip);
 
 //        editor.putInt(KeyNormVolume, preference.normVolume);
         editor.putInt(KeyTTSVolume, preference.ttsVolume);
@@ -273,6 +277,8 @@ public class SharedPreferencesCache {
             preference.joinedChannel = prefs.getBoolean(KeyJoinedChannel, false);
             preference.showAddress = prefs.getBoolean(KeyShowLocation, false);
             preference.showFloating = prefs.getBoolean(KeyFloating, false);
+            preference.useTimeExtension = prefs.getBoolean(KeyTimeExtension, false);
+            preference.showTrafficTip = prefs.getBoolean(KeyTrafficTip, false);
             preference.buttonSize = prefs.getInt(KeyFloatingButtonSize, 50);
             preference.showPhotoAnimation = prefs.getBoolean(KeyShowPhotoAnimation, false);
 

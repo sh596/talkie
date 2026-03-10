@@ -13,6 +13,8 @@ public class PreferenceEntity {
     public boolean showPhotoAnimation = false;
     public boolean showAddress = false;
     public boolean showFloating = false;
+    public boolean useTimeExtension = false;
+    public boolean showTrafficTip = false;
     public boolean useVolumeBtnPtt = false;
     public boolean useVoicePtt = false;
     public boolean useMediaVolume = false;

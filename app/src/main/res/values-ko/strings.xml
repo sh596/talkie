@@ -50,7 +50,7 @@
     <string name="pref_language">언어 설정</string>
 
     <string name="ChannelChange">채널 찾기</string>
-    <string name="CreateChannel">채널 생성</string>
+    <string name="CreateChannel">채널 만들기</string>
     <string name="ChannelNumber">채널번호 (100이상)</string>
     <string name="ChannelTitle">채널명</string>
     <string name="ChannelPassword">비밀번호 (선택사항)</string>
@@ -73,7 +73,7 @@
     <string name="indi_dialog_title">멤버 리스트</string>
     <string name="indi_text">개별</string>
     <string name="btn_Preferences">설정</string>
-    <string name="btn_CreateChannel">채널생성</string>
+    <string name="btn_CreateChannel">채널만들기</string>
     <string name="btn_Indivisual">개별</string>
     <string name="btn_CallSms">호출</string>
     <string name="btn_Quit">종료</string>
@@ -103,4 +103,5 @@
     <string name="msg_copy">링크가 복사되었습니다.</string>
     <string name="msg_standby">대기 채널</string>
     <string name="use_media_volume">미디어 볼륨 사용</string>
+    <string name="traffic">교통방송</string>
 </resources>

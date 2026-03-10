@@ -1,15 +1,8 @@
 package com.windnsoft.smartwalkietalkie.Channels;
 
-import android.app.AlertDialog;
 import android.app.DialogFragment;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
 import android.content.res.Resources;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import androidx.recyclerview.widget.RecyclerView;
 import android.text.Editable;
@@ -19,9 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.gson.Gson;
@@ -42,9 +33,11 @@ import java.util.ArrayList;
 
 public class ChannelListFragment extends DialogFragment {
     public static final String TAG = "ChannelListFragment";
-    private static final String ARG_userID = "userID";
 
     OnClickChannelChangeListener onClickChannelChangeListener;
+    OnClickCreateChannelListener onClickCreateChannelListener;
+    OnClickCallSmsListener onClickCallSmsListener;
+    OnClickShareListener onClickShareListener;
 
     private ArrayList<ChannelsEntity> channelList;
 
@@ -66,14 +59,34 @@ public class ChannelListFragment extends DialogFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getChannelLists();
+        setStyle(DialogFragment.STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
 
-        setStyle(STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_channel_list, container, false);
         listView = (RecyclerView) view.findViewById(R.id.itemlist_list);
+
+        view.findViewById(R.id.clInviteBt).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                onClickShareListener.share();
+            }
+        });
+        view.findViewById(R.id.clCallSmsBt).setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View v) {
+                onClickCallSmsListener.callSms();
+            }
+        });
+        view.findViewById(R.id.clCreateBt).setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View v) {
+                onClickCreateChannelListener.createChannel();
+            }
+        });
+
 
         searchEt = (EditText) view.findViewById(R.id.itemlist_search);
         searchEt.addTextChangedListener(new TextWatcher() {
@@ -98,6 +111,23 @@ public class ChannelListFragment extends DialogFragment {
             }
         });
         return view;
+    }
+    
+    @Override
+    public void onStart() {
+        super.onStart();
+        // 다이얼로그의 너비와 높이를 고정 (예: 너비는 꽉 채우고, 높이는 내용에 따라 늘어나되 최대치 제한)
+        if (getDialog() != null && getDialog().getWindow() != null) {
+            // 여기서는 가로, 세로 모두 MATCH_PARENT로 하여 처음부터 꽉 찬 화면으로 보여주거나
+            // 또는 특정 크기를 지정할 수 있습니다.
+            // 사용자의 요청("중간 사이즈였다가 늘어남")을 방지하기 위해 처음부터 꽉 채웁니다.
+            int width = ViewGroup.LayoutParams.MATCH_PARENT;
+            int height = ViewGroup.LayoutParams.MATCH_PARENT;
+            getDialog().getWindow().setLayout(width, height);
+            
+            // 만약 배경이 투명해야 한다면 아래 코드 추가 가능
+            // getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
     }
 
     @Override
@@ -136,6 +166,7 @@ public class ChannelListFragment extends DialogFragment {
                     public void onSuccess(String result) {
                         try {
                             Gson gson = new GsonBuilder().create();
+                            WsLog.d(result);
                             Type listType = new TypeToken<ArrayList<ChannelsEntity>>() {
                             }.getType();
                             ArrayList<ChannelsEntity> list = (ArrayList<ChannelsEntity>) gson.fromJson(result, listType);
@@ -220,4 +251,16 @@ public class ChannelListFragment extends DialogFragment {
         return this;
     }
 
+    public ChannelListFragment setOnClickCreateChannelListener(OnClickCreateChannelListener onClickCreateChannelListener) {
+        this.onClickCreateChannelListener = onClickCreateChannelListener;
+        return this;
+    }
+    public ChannelListFragment setOnClickCallSmsListener(OnClickCallSmsListener onClickCallSmsListener) {
+        this.onClickCallSmsListener = onClickCallSmsListener;
+        return this;
+    }
+    public ChannelListFragment setOnClickShareListener(OnClickShareListener onClickShareListener) {
+        this.onClickShareListener = onClickShareListener;
+        return this;
+    }
 }

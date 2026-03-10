@@ -42,15 +42,12 @@ public class TalkieFragmentTest {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
 
         // 1. 가짜 Intent 발송
-        Intent intent = new Intent(TalkieService.ACTION_STATE);
-        intent.putExtra(TalkieService.EXTRA_STATE, "HEARING");
-        intent.putExtra(TalkieService.EXTRA_TALKER_NAME, "홍길동");
 
         // 브로드캐스트 전송
         LocalBroadcastManager.getInstance(context).sendBroadcast(intent);
 
         // 2. UI 검증 (Espresso)
-        onView(withId(R.id.tkTalkerTxt)).check(matches(withText(containsString("홍길동"))));
+        onView(withId(R.id.tkTalkerName)).check(matches(withText(containsString("홍길동"))));
 
     }
 }

@@ -100,10 +100,6 @@ import java.io.StringReader;
 import java.net.Socket;
 
 public class FloatingService extends Service implements View.OnTouchListener , View.OnClickListener {
-/*    private final IBinder binder = new LocalBinder();
-    public class LocalBinder extends Binder {
-        public FloatingService getService() { return FloatingService.this; }
-    }*/
 
     private WindowManager windowManager;
     private View floatingButton;
@@ -1483,7 +1479,7 @@ public class FloatingService extends Service implements View.OnTouchListener , V
         LocationManager locationManager = (LocationManager) getApplicationContext().getSystemService(Context.LOCATION_SERVICE);
 
         final LocationSpeed locationSpeed = LocationSpeed.getInstance();
-        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10, locationSpeed);
+        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, locationSpeed);
 
         locationSpeed.start();
     }

@@ -38,10 +38,16 @@ public class CallSmsListFragment extends DialogFragment {
         return fragment;
     }
 
+    public void setMemberList(List<PhonebookReader.Member> memberList) {
+        this.memberList = memberList;
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getMemberLists();
+        if (memberList == null) {
+            getMemberLists();
+        }
 
         setStyle(STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
     }

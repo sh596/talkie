@@ -67,11 +67,9 @@ public class MicView extends View {
 
         if (_State == StateEnum.HEARING) {
             if (drTalker != null) {
-                drTalker.setBounds(imgBounds);
-                drTalker.draw(canvas);
+                drawCenterCrop(canvas, drTalker, imgBounds);
             } else {
-                drNoImage.setBounds(imgBounds);
-                drNoImage.draw(canvas);
+                drawCenterCrop(canvas, drNoImage, imgBounds);
             }
             if (emergency) {
                 drEmergency.setBounds(rcBounds);
@@ -79,11 +77,9 @@ public class MicView extends View {
             }
         } else if (_State == StateEnum.TALKING) {
             if (drMy != null) {
-                drMy.setBounds(imgBounds);
-                drMy.draw(canvas);
+                drawCenterCrop(canvas, drMy, imgBounds);
             } else {
-                drNoImage.setBounds(imgBounds);
-                drNoImage.draw(canvas);
+                drawCenterCrop(canvas, drNoImage, imgBounds);
             }
         }
 
@@ -116,6 +112,46 @@ public class MicView extends View {
         super.onDraw(canvas);
     }
 
+    protected void drawCenterCrop(Canvas canvas, Drawable drawable, Rect bounds) {
+        if (drawable == null) return;
+
+        canvas.save();
+        canvas.clipRect(bounds);
+
+        int dWidth = drawable.getIntrinsicWidth();
+        int dHeight = drawable.getIntrinsicHeight();
+
+        if (dWidth <= 0 || dHeight <= 0) {
+            drawable.setBounds(bounds);
+            drawable.draw(canvas);
+            canvas.restore();
+            return;
+        }
+
+        int vWidth = bounds.width();
+        int vHeight = bounds.height();
+
+        float scale;
+        float dx = 0, dy = 0;
+
+        if (dWidth * vHeight > vWidth * dHeight) {
+            scale = (float) vHeight / (float) dHeight;
+            dx = (vWidth - dWidth * scale) * 0.5f;
+        } else {
+            scale = (float) vWidth / (float) dWidth;
+            dy = (vHeight - dHeight * scale) * 0.5f;
+        }
+
+        canvas.translate(bounds.left, bounds.top);
+        canvas.translate(dx, dy);
+        canvas.scale(scale, scale);
+
+        drawable.setBounds(0, 0, dWidth, dHeight);
+        drawable.draw(canvas);
+
+        canvas.restore();
+    }
+
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         pWidth = MeasureSpec.getSize(widthMeasureSpec);
@@ -131,8 +167,8 @@ public class MicView extends View {
     void initDrawables() {
         drWait = getResources().getDrawable(R.drawable.mike_wait);
         drRequest = getResources().getDrawable(R.drawable.mike_request);
-        drTalking = getResources().getDrawable(R.drawable.mike_hearing);
-        drHearing = getResources().getDrawable(R.drawable.mike_hearing);
+        drTalking = getResources().getDrawable(R.drawable.mike_hearing_color);
+        drHearing = getResources().getDrawable(R.drawable.mike_hearing_color);
         drEmergency = getResources().getDrawable(R.drawable.img_emergency);
         String picUrl = SharedPreferencesCache.getCurrentUser().user_picture;
         ImageLoaderInit.initIfNeeded(getContext());
@@ -146,7 +182,7 @@ public class MicView extends View {
             });
         }
         drTalker = null;
-        drNoImage = getResources().getDrawable(R.drawable.img_empty_myphoto);
+        drNoImage = getResources().getDrawable(R.drawable.logo);
     }
 
     void releaseDrawables() {

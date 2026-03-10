@@ -89,4 +89,5 @@
     <string name="title_share">Sharing apps</string>
     <string name="msg_copy">The link has been copied.</string>
     <string name="msg_standby">standby channel</string>
+    <string name="traffic">Traffic Tip</string>
 </resources>

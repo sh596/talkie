@@ -76,6 +76,7 @@ import com.windnsoft.smartwalkietalkie.Talkie.TalkieFragment;
 import com.windnsoft.smartwalkietalkie.Users.LoginFragment;
 import com.windnsoft.smartwalkietalkie.Users.UserEntity;
 import com.windnsoft.smartwalkietalkie.Users.UsersOperator;
+import com.windnsoft.smartwalkietalkie.Util.OneStoreUpdateChecker;
 import com.windnsoft.smartwalkietalkie.service.FloatingService;
 import com.windnsoft.smartwalkietalkie.service.ForegroundNotiService;
 import com.windnsoft.smartwalkietalkie.service.TalkieService;
@@ -86,6 +87,7 @@ import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeForbidden;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeOk;
 import static com.windnsoft.smartwalkietalkie.Http.ResponseCodes.CodeSelectNone;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -99,7 +101,7 @@ import java.io.InputStream;
 import java.util.Collections;
 import java.util.List;
 
-public class MainActivity extends Activity {
+public class MainActivity extends AppCompatActivity {
 
     boolean initialized;
     TalkieFragment mainFragment;
@@ -163,6 +165,9 @@ public class MainActivity extends Activity {
         }
         initAudioManager();
         initialize();
+        
+        // OneStore Update Check
+        OneStoreUpdateChecker.checkUpdate(this);
 
 /*
         mUEHandler = new Thread.UncaughtExceptionHandler() {
@@ -754,12 +759,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        Fragment currentFragment = getFragmentManager().findFragmentById(R.id.container_main);
-
-        if (currentFragment instanceof PreferenceFragment) {
+        if (getFragmentManager().getBackStackEntryCount() > 0) {
             getFragmentManager().popBackStack();
         } else {
-            // PreferenceFragment가 아니면 기본 동작
             moveTaskToBack(true);
         }
     }

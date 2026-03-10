@@ -120,5 +120,8 @@
     <string name="btn_select" translatable="false">선택</string>
     <string name="pref_start_notification_select" translatable="false">무전 시작 알림음 선택</string>
     <string name="pref_finish_notification_select" translatable="false">무전 종료 알림음 선택</string>
+    <string name="traffic" translatable="false">Traffic Tip</string>
+    <string name="pref_time_extension_btn" translatable="false">시간 연장 버튼 사용</string>
+    <string name="pref_traffic_tip">교통방송 화면 표시</string>
 
 </resources>

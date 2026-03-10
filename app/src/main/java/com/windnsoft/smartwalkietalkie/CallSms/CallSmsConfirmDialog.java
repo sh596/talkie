@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 
+import com.windnsoft.smartwalkietalkie.Channels.ChannelsEntity;
 import com.windnsoft.smartwalkietalkie.Common.GlobalVars;
 import com.windnsoft.smartwalkietalkie.Common.SharedPreferencesCache;
 import com.windnsoft.smartwalkietalkie.General.ObjectRecursivelyInfo;
@@ -57,7 +58,23 @@ public class CallSmsConfirmDialog extends DialogFragment implements View.OnClick
         }
         String nick = SharedPreferencesCache.getChannelNickname(GlobalVars.ChannelId);
         if (nick.isEmpty()) nick = user.user_nickname;
-        message = "[" + getString(R.string.app_name) + "] \n" + user.user_name + " (" + nick + ") 님의 호출: \n" + GlobalVars.ChannelId + " - " + GlobalVars.ChannelTitle;
+        message = "[" + getString(R.string.app_name) + "] \n" + user.user_name + " (" + nick + ") 님의 호출: \n" + GlobalVars.ChannelId + " - " + GlobalVars.ChannelTitle + "\n채널 입장하기\n아래 링크를 눌러주세요";
+
+        ChannelsEntity channel = SharedPreferencesCache.getLastChannel();
+        if (channel != null) {
+            Uri.Builder builder = new Uri.Builder();
+            builder.scheme("https")
+                    .authority("gangguenhee.github.io")
+                    .appendPath("land")
+                    .appendPath("index.html")
+                    .appendQueryParameter("id", String.valueOf(channel.id))
+                    .appendQueryParameter("channel_number", String.valueOf(channel.channel_number))
+                    .appendQueryParameter("channel_title", channel.channel_title);
+            if(channel.channel_pw != null) {
+                builder.appendQueryParameter("channel_pw", channel.channel_pw);
+            }
+            message += "\n" + builder.build().toString();
+        }
 
         smsContentsTxt.setText(message);
         return v;

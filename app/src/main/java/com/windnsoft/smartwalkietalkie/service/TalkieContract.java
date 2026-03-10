@@ -14,6 +14,10 @@ public class TalkieContract {
     public static final String EXTRA_USER_COUNT = "user_count"; // 남은 시간
     public static final String EXTRA_MY_NAME    = "my_name";
     public static final String EXTRA_TALKER_NAME    = "talker";
+    public static final String EXTRA_USER_ID    = "user_id";
+    public static final String EXTRA_USER_NAME    = "user";
+    public static final String EXTRA_USER_LAT    = "lat";
+    public static final String EXTRA_USER_LNG    = "lng";
     public static final String EXTRA_TALKER_ADDRESS    = "talker_address";
     public static final String EXTRA_TALKER_SPEED   = "talker_speed";
     public static final String EXTRA_TALKER_PICTURE = "talker_picture";

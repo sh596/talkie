@@ -13,7 +13,6 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
-import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -23,6 +22,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -51,15 +51,12 @@ import com.windnsoft.smartwalkietalkie.Http.ResponseCodes;
 import com.windnsoft.smartwalkietalkie.Http.ResponseMessageEntity;
 import com.windnsoft.smartwalkietalkie.MainActivity;
 import com.windnsoft.smartwalkietalkie.MediaControl.AACPlayer;
-import com.windnsoft.smartwalkietalkie.MediaControl.HotWordManager;
 import com.windnsoft.smartwalkietalkie.MediaControl.SilentPlayer;
 import com.windnsoft.smartwalkietalkie.R;
-import com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl;
 import com.windnsoft.smartwalkietalkie.Users.NicknameChangeFragment;
 import com.windnsoft.smartwalkietalkie.Users.PrivacyPolicyFragment;
 import com.windnsoft.smartwalkietalkie.Users.UserEntity;
 import com.windnsoft.smartwalkietalkie.Users.UsersOperator;
-import com.windnsoft.smartwalkietalkie.service.TalkieService;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -119,6 +116,8 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         ToggleButton prefTTSTb = ((ToggleButton) view.findViewById(R.id.prefTtsTb));
         ToggleButton prefMySpeedTb = ((ToggleButton) view.findViewById(R.id.prefMySpeedTb));
         ToggleButton prefFloating = ((ToggleButton) view.findViewById(R.id.prefFloating));
+        ToggleButton prefTimeExtension = ((ToggleButton) view.findViewById(R.id.prefTimeExtension));
+        ToggleButton prefTrafficTip = ((ToggleButton) view.findViewById(R.id.prefTrafficTip));
 
         ToggleButton prefBeepTb = ((ToggleButton) view.findViewById(R.id.prefBeepTb));
         ToggleButton prefBeepFinishTb = ((ToggleButton) view.findViewById(R.id.prefBeepStopTb));
@@ -128,7 +127,7 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         ToggleButton prefUseJoinChannelTTSTb = ((ToggleButton) view.findViewById(R.id.prefUseJoinChannelTTSTb));
         ToggleButton prefOnCallStartNotiTb = ((ToggleButton) view.findViewById(R.id.prefOnCallStartNotiTb));
         ToggleButton prefOnCallEndNotiTb = ((ToggleButton) view.findViewById(R.id.prefOnCallEndNotiTb));
-        
+
 
         prefPttToggleTb.setOnClickListener(this);
         prefPttToggleTb.setChecked(preference.pttBtnToggle);
@@ -152,15 +151,24 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         prefTTSTb.setOnClickListener(this);
         prefTTSTb.setChecked(preference.tts);
         prefTTSTb.setText(preference.tts ? getString(R.string.btn_on) : getString(R.string.btn_off));
-        
+
         prefMySpeedTb.setOnClickListener(this);
         prefMySpeedTb.setChecked(preference.showMySpeed);
         prefMySpeedTb.setText(preference.showMySpeed ? getString(R.string.btn_on) : getString(R.string.btn_off));
-        
+
         prefFloating.setOnClickListener(this);
         prefFloating.setChecked(preference.showFloating);
         prefFloating.setText(preference.showFloating ? getString(R.string.btn_on) : getString(R.string.btn_off));
-        
+
+        prefTimeExtension.setOnClickListener(this);
+        prefTimeExtension.setChecked(preference.useTimeExtension);
+        prefTimeExtension.setText(preference.useTimeExtension ? getString(R.string.btn_on) : getString(R.string.btn_off));
+
+        prefTrafficTip.setOnClickListener(this);
+        prefTrafficTip.setChecked(preference.showTrafficTip);
+        prefTrafficTip.setText(preference.showTrafficTip ? getString(R.string.btn_on) : getString(R.string.btn_off));
+
+
         prefBeepTb.setOnClickListener(this);
         prefBeepTb.setChecked(preference.beepOnStartTalk);
         prefBeepTb.setText(preference.beepOnStartTalk ? getString(R.string.btn_on) : getString(R.string.btn_off));
@@ -172,7 +180,7 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         prefMemberChannelTb.setOnClickListener(this);
         prefMemberChannelTb.setChecked(preference.joinedChannel);
         prefMemberChannelTb.setText(preference.joinedChannel ? getString(R.string.btn_on) : getString(R.string.btn_off));
-        
+
         prefLocationTb.setOnClickListener(this);
         prefLocationTb.setChecked(preference.showAddress);
         prefLocationTb.setText(preference.showAddress ? getString(R.string.btn_on) : getString(R.string.btn_off));
@@ -379,6 +387,8 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
             case R.id.prefBeepTb:
             case R.id.prefMySpeedTb:
             case R.id.prefFloating:
+            case R.id.prefTimeExtension:
+            case R.id.prefTrafficTip:
             case R.id.prefTtsTb:
             case R.id.prefMemberChannelTb:
             case R.id.prefPhotoAnimationTb:
@@ -674,6 +684,8 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
         preference.beepOnFinishTalk = ((ToggleButton) getView().findViewById(R.id.prefBeepStopTb)).isChecked();
         preference.showMySpeed = ((ToggleButton) getView().findViewById(R.id.prefMySpeedTb)).isChecked();
         preference.showFloating = ((ToggleButton) getView().findViewById(R.id.prefFloating)).isChecked();
+        preference.useTimeExtension = ((ToggleButton) getView().findViewById(R.id.prefTimeExtension)).isChecked();
+        preference.showTrafficTip = ((ToggleButton) getView().findViewById(R.id.prefTrafficTip)).isChecked();
         preference.joinedChannel = ((ToggleButton) getView().findViewById(R.id.prefMemberChannelTb)).isChecked();
         preference.showPhotoAnimation = ((ToggleButton) getView().findViewById(R.id.prefPhotoAnimationTb)).isChecked();
         preference.showAddress = ((ToggleButton) getView().findViewById(R.id.prefLocationTb)).isChecked();
@@ -716,7 +728,7 @@ public class  PreferenceFragment extends Fragment implements View.OnClickListene
                 @Override
                 public void onLoadingComplete(String imageUri, View v, Bitmap loadedImage) {
                     super.onLoadingComplete(imageUri, v, loadedImage);
-                    view.findViewById(R.id.prefPhoto).setBackground(new BitmapDrawable(getResources(), loadedImage));
+                    ((ImageView)view.findViewById(R.id.prefPhoto)).setImageBitmap(loadedImage);
                 }
             });
         }

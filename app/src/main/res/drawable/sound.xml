@@ -9,8 +9,8 @@
   <path
       android:pathData="M24,1L24,1A23,23 0,0 1,47 24L47,24A23,23 0,0 1,24 47L24,47A23,23 0,0 1,1 24L1,24A23,23 0,0 1,24 1z"
       android:strokeWidth="2"
-      android:fillColor="#00000000"
-      android:strokeColor="#ffffff"/>
+      android:fillColor="#161616"
+      android:strokeColor="#161616"/>
   <path
       android:pathData="M32.414,15.586C33.519,16.691 34.395,18.003 34.993,19.447C35.591,20.89 35.899,22.437 35.899,24C35.899,25.563 35.591,27.11 34.993,28.553C34.395,29.997 33.519,31.309 32.414,32.414"
       android:strokeWidth="2"

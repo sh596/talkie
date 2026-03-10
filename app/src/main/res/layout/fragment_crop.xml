@@ -52,7 +52,7 @@
             app:cropFixAspectRatio="true"
             app:cropAspectRatioX="1"
             app:cropAspectRatioY="1"
-            app:cropScaleType="centerCrop"
+            app:cropScaleType="center"
             />
     </RelativeLayout>
 

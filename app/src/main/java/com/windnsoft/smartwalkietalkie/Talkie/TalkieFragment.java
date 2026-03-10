@@ -18,6 +18,7 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.location.Location;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
@@ -40,16 +41,21 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.naver.maps.geometry.LatLng;
 import com.nostra13.universalimageloader.core.ImageLoader;
 import com.windnsoft.smartwalkietalkie.Bluetooth.SppClient;
 import com.windnsoft.smartwalkietalkie.CallSms.CallSmsListFragment;
 import com.windnsoft.smartwalkietalkie.Channels.ChannelCreationFragment;
 import com.windnsoft.smartwalkietalkie.Channels.ChannelListFragment;
 import com.windnsoft.smartwalkietalkie.Channels.ChannelsEntity;
+import com.windnsoft.smartwalkietalkie.Channels.OnClickCallSmsListener;
 import com.windnsoft.smartwalkietalkie.Channels.OnClickChannelChangeListener;
+import com.windnsoft.smartwalkietalkie.Channels.OnClickCreateChannelListener;
+import com.windnsoft.smartwalkietalkie.Channels.OnClickShareListener;
 import com.windnsoft.smartwalkietalkie.Common.BaseApplication;
 import com.windnsoft.smartwalkietalkie.Common.GlobalVars;
 import com.windnsoft.smartwalkietalkie.Common.ImageLoaderInit;
@@ -59,9 +65,12 @@ import com.windnsoft.smartwalkietalkie.Common.SharedPreferencesCache;
 import com.windnsoft.smartwalkietalkie.Common.VolumeClass;
 import com.windnsoft.smartwalkietalkie.Entities.PreferenceEntity;
 import com.windnsoft.smartwalkietalkie.General.CreateProgressDialog;
+import com.windnsoft.smartwalkietalkie.General.PhonebookReader;
 import com.windnsoft.smartwalkietalkie.General.WsLog;
 import com.windnsoft.smartwalkietalkie.General.WsTraffic;
 import com.windnsoft.smartwalkietalkie.General.WsUtils;
+import com.windnsoft.smartwalkietalkie.Http.HttpRequestAsync;
+import com.windnsoft.smartwalkietalkie.Http.HttpRequestParams;
 import com.windnsoft.smartwalkietalkie.Individual.IndividualClass;
 import com.windnsoft.smartwalkietalkie.Individual.IndividualFragment;
 import com.windnsoft.smartwalkietalkie.Individual.OnClickIndividualUserListener;
@@ -74,8 +83,15 @@ import com.windnsoft.smartwalkietalkie.service.FloatingButtonService;
 import com.windnsoft.smartwalkietalkie.service.ForegroundNotiService;
 import com.windnsoft.smartwalkietalkie.service.TalkieService;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.socketInstance;
 import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.HEARING;
@@ -113,6 +129,24 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
     private TalkieService service;
     private boolean bound = false;
     private TextView tvMyName;
+    private LinearLayout tkTrafficTipBt;
+    private LinearLayout tkSoundBar;
+    private TextView tkClock;
+
+    private Handler clockHandler = new Handler();
+    private Runnable clockRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (tkClock != null) {
+                long now = System.currentTimeMillis();
+                SimpleDateFormat sdf = new SimpleDateFormat("HH:mm", Locale.getDefault());
+                String timeString = sdf.format(new Date(now));
+                tkClock.setText(timeString);
+            }
+            clockHandler.postDelayed(this, 1000);
+        }
+    };
+
     private final ServiceConnection conn = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder ib) {
@@ -139,14 +173,14 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                 if (talkerBt) {
                     talkerBTImage.setVisibility(View.VISIBLE);
                 } else {
-                    talkerBTImage.setVisibility(View.INVISIBLE);
+                    talkerBTImage.setVisibility(View.GONE);
                 }
             }
             if (talkerEarPhoneTv != null) {
                 if (talkerEar) {
                     talkerEarPhoneTv.setVisibility(View.VISIBLE);
                 } else {
-                    talkerEarPhoneTv.setVisibility(View.INVISIBLE);
+                    talkerEarPhoneTv.setVisibility(View.GONE);
                 }
             }
 
@@ -166,22 +200,33 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                 if (myBt ) {
                     earphoneBTImage.setVisibility(View.VISIBLE);
                 } else {
-                    earphoneBTImage.setVisibility(View.INVISIBLE);
+                    earphoneBTImage.setVisibility(View.GONE);
                 }
             }
             if (earPhoneTv != null) {
                 if (myEar) {
                     earPhoneTv.setVisibility(View.VISIBLE);
                 } else {
-                    earPhoneTv.setVisibility(View.INVISIBLE);
+                    earPhoneTv.setVisibility(View.GONE);
                 }
             }
 
         }
     };
+
+    private Handler volumeHandler= new Handler();
+    private Runnable volumeRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (tkSoundBar != null) tkSoundBar.setVisibility(View.GONE);
+        }
+    };
+
     private final BroadcastReceiver stateReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            if (isHidden()) return;
+
             int remain = intent.getIntExtra(EXTRA_REMAIN, -1);
             int chus = intent.getIntExtra(EXTRA_USER_COUNT, -1);
 
@@ -215,8 +260,10 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                 setReceivedDataInView(timesRemainBt, (remain < 61) ? String.valueOf(remain) : "--");
             }
 
-            TextView talkerTv = getView().findViewById(R.id.tkTalkerTxt);
-            setReceivedDataInView(talkerTv, talkerAddress);
+            TextView talkerTv = getView().findViewById(R.id.tkTalkerName);
+            TextView talkerAddressTv = getView().findViewById(R.id.tkTalkerAddress);
+
+            setReceivedDataInView(talkerAddressTv, talkerAddress);
             setReceivedDataInView(talkerTv, talker);
             setReceivedDataInView(talkerTv, myName);
 
@@ -233,38 +280,47 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                 setReceivedDataInView(tkUsersCounterBt, "접속자:" + chus);
             }
 
-            setReceivedDataInView(getView().findViewById(R.id.tkChannelsBt), channel_button);
+//            setReceivedDataInView(getView().findViewById(R.id.tkChannelsBt), channel_button);
             setReceivedDataInView(getView().findViewById(R.id.tkChannelNameTv), channel_title);
 
             if (channelUserInfo != null) {
-                UsersInChannelFragment usersInChannelFragment = new UsersInChannelFragment();
-                usersInChannelFragment.setUserList(channelUserInfo);
-                usersInChannelFragment.setStyle(DialogFragment.STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
-                usersInChannelFragment.show(getFragmentManager(), UsersInChannelFragment.TAG);
+                Fragment fragment = getFragmentManager().findFragmentById(R.id.container_main);
+                if (!(fragment instanceof TalkieMapFragment)) {
+                    if (getFragmentManager().findFragmentByTag(UsersInChannelFragment.TAG) == null) {
+                        UsersInChannelFragment usersInChannelFragment = new UsersInChannelFragment();
+                        usersInChannelFragment.setUserList(channelUserInfo);
+                        usersInChannelFragment.setStyle(DialogFragment.STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
+                        usersInChannelFragment.show(getFragmentManager(), UsersInChannelFragment.TAG);
+                    }
+                }
             }
 
             if (individualUserInfo != null) {
-                final IndividualFragment individualFragment = IndividualFragment.newInstance(individualUserInfo);
-                OnClickIndividualUserListener listener = new OnClickIndividualUserListener() {
-                    @Override
-                    public void onClick(UserEntity user) {
-                        requestIndividual(user);
-                        individualFragment.dismiss();
-                    }
-                };
-                individualFragment.setListener(listener);
-                individualFragment.setStyle(DialogFragment.STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
-                individualFragment.show(getFragmentManager(), IndividualFragment.TAG);
+                if (getFragmentManager().findFragmentByTag(IndividualFragment.TAG) == null) {
+                    final IndividualFragment individualFragment = IndividualFragment.newInstance(individualUserInfo);
+                    OnClickIndividualUserListener listener = new OnClickIndividualUserListener() {
+                        @Override
+                        public void onClick(UserEntity user) {
+                            requestIndividual(user);
+                            individualFragment.dismiss();
+                        }
+                    };
+                    individualFragment.setListener(listener);
+                    individualFragment.setStyle(DialogFragment.STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
+                    individualFragment.show(getFragmentManager(), IndividualFragment.TAG);
+                }
             }
 
 
             if (emerBlink && micView != null) micView.showEmergency(true);
             else if (micView != null) micView.showEmergency(false);
 
-            if (remain <= 5 && remain >= 0) {
-                micView.setCountDown(true, String.valueOf(remain));
-            } else {
-                micView.setCountDown(false, "");
+            if(remain > 0){
+                if (remain <= 5) {
+                    micView.setCountDown(true, String.valueOf(remain));
+                } else {
+                    micView.setCountDown(false, "");
+                }
             }
             if (intent.getBooleanExtra("need_open_channel_list", false)) {
                 openChannelList();
@@ -288,11 +344,32 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
             }
             micView.showEmergency(emerBlink);
             micView.invalidate();
+
+            if(SharedPreferencesCache.getPreference().useTimeExtension){
+                WsLog.d(remain+"");
+                if(remain > 0){
+                    if(remain <= 20){
+                        if(micView.getState() == TALKING)
+                            getView().findViewById(R.id.tkTimeExtensionBt).setVisibility(View.VISIBLE);
+                    } else{
+                        getView().findViewById(R.id.tkTimeExtensionBt).setVisibility(View.GONE);
+                    }
+                }
+            }else{
+                getView().findViewById(R.id.tkTimeExtensionBt).setVisibility(View.GONE);
+
+            }
+
         }
     };
+
     private void setReceivedDataInView(TextView view, String data){
-        if (view != null && data != null)
-            view.setText(data);
+        if (view != null && data != null){
+
+            if(!view.getText().equals(data)){
+                view.setText(data);
+            }
+        }
     }
 
     private final BroadcastReceiver dialogReceiver = new BroadcastReceiver() {
@@ -363,11 +440,11 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
             case R.id.tkCreateChannelBt:
                 onClickChannelCreate();
                 break;
-            case R.id.tkTripBt:
+            /*case R.id.tkTripBt:
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse("https://onesto.re/0000776638"));
                 getActivity().startActivity(intent);
-                break;
+                break;*/
             case R.id.tkEmergencyBt:
                 onClickEmergency();
                 break;
@@ -377,12 +454,30 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
             case R.id.tkShopBt:
                 openShopFragment();
                 break;
+            case R.id.tkShowSound:
+                openSoundPicker();
+                break;
+            case R.id.tkTrafficTipBtn:
+                openTrafficTipFragment();
+                break;
+
             case R.id.tkUsersCounterBt:
                 requestUserList();
                 break;
             case R.id.tkTimeRemainsBt:
                 break;
+            case R.id.tkTimeExtensionBt:
+                remainTimeExtension();
+                break;
+            case R.id.tkMapBt:
+                openMapScreenDialog();
+                break;
         }
+    }
+
+    private void remainTimeExtension(){
+        getView().findViewById(R.id.tkTimeExtensionBt).setVisibility(View.INVISIBLE);
+        service.remainTimeExtension();
     }
 
 
@@ -465,7 +560,39 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         VolumeClass.getInstance().setup(getActivity(), view.findViewById(R.id.tkVolumeSeek));
     }
 
+    private float lastLat = -1f;
+    private float lastLng = -1f;
+
     void startLocationSpeed() {
+
+        if (locationRunnable != null) {
+            locationHandler.removeCallbacks(locationRunnable);
+        }
+
+        locationRunnable = new Runnable() {
+            @Override
+            public void run() {
+                LocationSpeed locationSpeed = LocationSpeed.getInstance();
+                WsLog.d("locationSpeed : " + locationSpeed);
+                if (locationSpeed != null){
+                    try {
+                        float lat = (float) locationSpeed.getLastLocation().getLatitude();
+                        float lon = (float) locationSpeed.getLastLocation().getLongitude();
+                        if(service != null && SharedPreferencesCache.getPreference().showAddress) {
+                            if(lastLat != lat || lastLng != lon){
+                                service.sendLocationData(lat, lon);
+                                lastLat = lat;
+                                lastLng = lon;
+                            }
+                        }
+                    }catch (Exception e){
+                        WsLog.e(e.toString());
+                    }
+                }
+                locationHandler.postDelayed(this, 30000);
+            }
+        };
+        locationHandler.post(locationRunnable);
         if (getActivity() == null)
             return;
         if (ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -481,40 +608,46 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         LocationManager locationManager = (LocationManager) getActivity().getSystemService(Context.LOCATION_SERVICE);
 
         final LocationSpeed locationSpeed = LocationSpeed.getInstance();
-        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10, locationSpeed);
+        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 10, locationSpeed);
         if (getView() != null) {
             final TextView mySpeedTxt = (TextView) getView().findViewById(R.id.tkMySpeedTxt);
             if (pref.showMySpeed) {
-                if (mySpeedTxt.getText().toString().equals(""))
+                if (mySpeedTxt.getText().toString().equals("속도표시OFF") || mySpeedTxt.getText().toString().equals(""))
                     mySpeedTxt.setText("0 Km/h");
             } else {
-                mySpeedTxt.setText("");
+                mySpeedTxt.setText("속도표시OFF");
             }
         }
-        if (locationSpeed.getOnChangeSpeedListener() == null)
-            locationSpeed.setOnChangeSpeedListener(new LocationSpeed.OnChangeSpeedListener() {
-                @Override
-                public void onChangeSpeed(int speed) {
-                    if (getView() != null) {
-                        if (pref.showMySpeed) {
-                            TextView mySpeedTxt = (TextView) getView().findViewById(R.id.tkMySpeedTxt);
-                            if (mySpeedTxt != null)
-                                mySpeedTxt.setText(speed + " Km/h");
-                        }
+        
+        locationSpeed.setOnChangeSpeedListener(new LocationSpeed.OnChangeSpeedListener() {
+            @Override
+            public void onChangeSpeed(int speed) {
+                if (getView() != null) {
+                    if (pref.showMySpeed) {
+                        TextView mySpeedTxt = (TextView) getView().findViewById(R.id.tkMySpeedTxt);
+                        if (mySpeedTxt != null)
+                            mySpeedTxt.setText(speed + " Km/h");
                     }
                 }
-            });
+            }
+        });
         locationSpeed.start();
     }
 
     void stopLocationSpeed() {
+        if (locationHandler != null && locationRunnable != null) {
+            locationHandler.removeCallbacks(locationRunnable);
+        }
         if (getView() != null) {
             TextView speedTv = (TextView) getView().findViewById(R.id.tkMySpeedTxt);
             if (speedTv != null)
-                speedTv.setText("");
+                speedTv.setText("속도표시OFF");
             if (micView.getState() != HEARING && !SharedPreferencesCache.getPreference().showAddress) {
                 String address = "";
-                ((TextView) getView().findViewById(R.id.tkTalkerTxt)).setText(address);
+                TextView tkTalkerTxt = ((TextView) getView().findViewById(R.id.tkTalkerAddress));
+                if(!tkTalkerTxt.getText().equals(address)){
+                    tkTalkerTxt.setText(address);
+                }
             }
         }
         final LocationSpeed locationSpeed = LocationSpeed.getInstance();
@@ -539,6 +672,10 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                 case KeyEvent.KEYCODE_DPAD_CENTER:
                 case KeyEvent.KEYCODE_CAMERA:
                 case KeyEvent.KEYCODE_MEDIA_STOP:
+                case KeyEvent.KEYCODE_CALL:
+                case KeyEvent.KEYCODE_MEDIA_NEXT:
+                case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+                case KeyEvent.KEYCODE_VOICE_ASSIST:
                 case KeyEvent.KEYCODE_HEADSETHOOK:
                     service.onPttEvent(keyAction);
                     return true;
@@ -583,17 +720,111 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
                     startLocationSpeed();
                 else
                     stopLocationSpeed();
+
+                if(!pref.showAddress){
+                    service.sendLocationData(0.0f,0.0f);
+                }
+
                 UserEntity user = SharedPreferencesCache.getCurrentUser();
                 if (getView() != null) {
                     String nickname = SharedPreferencesCache.getChannelNickname(GlobalVars.ChannelId);
                     if (nickname.isEmpty())
                         nickname = user.user_nickname;
-                    ((TextView) getView().findViewById(R.id.tkTalkerTxt)).setText(nickname);
+                    ((TextView) getView().findViewById(R.id.tkTalkerName)).setText(nickname);
+                    ((TextView) getView().findViewById(R.id.tkTalkerAddress)).setText(pref.showAddress ? LocationSpeed.getInstance().getAddress(): "위치정보 표시 OFF");
                 }
+                tkTrafficTipBt.setVisibility(SharedPreferencesCache.getPreference().showTrafficTip ? View.VISIBLE : View.GONE);
+
             }
         });
         getFragmentManager().beginTransaction().add(R.id.container_main, preferenceFragment).addToBackStack(null).commit();
 
+    }
+
+    private void openMapFragment(){
+        stopLocationSpeed();
+        Button remainText = getView().findViewById(R.id.tkTimeRemainsBt);
+        TextView talkerText = getView().findViewById(R.id.tkTalkerName);
+        TextView addressText = getView().findViewById(R.id.tkTalkerAddress);
+        TextView earTxt = getView().findViewById(R.id.tkMyEarphoneTxt);
+        ImageView btTxt = getView().findViewById(R.id.tkBluetoothImg);
+
+        TalkieMapFragment talkieMapFragment = TalkieMapFragment.newInstance(
+                remainText.getText().toString(),
+                talkerText.getText().toString(),
+                addressText.getText().toString(),
+                earTxt.getVisibility() == View.VISIBLE,
+                btTxt.getVisibility() == View.VISIBLE
+        ).setOnCompleteListener(new OnCompleteListener() {
+            @Override
+            public void onComplete(Object obj) {
+                startLocationSpeed();
+            }
+        });
+        getFragmentManager().beginTransaction().add(R.id.container_main, talkieMapFragment).addToBackStack(null).commit();
+    }
+
+    private void openTalkieBigFragment() {
+        stopLocationSpeed();
+        TalkieBigFragment fragment = new TalkieBigFragment();
+        fragment.setOnCompleteListener(new OnCompleteListener() {
+            @Override
+            public void onComplete(Object obj) {
+                startLocationSpeed();
+            }
+        });
+        getFragmentManager().beginTransaction()
+                .hide(TalkieFragment.this)
+                .add(R.id.container_main, fragment)
+                .addToBackStack(null)
+                .commit();
+    }
+
+    private void openMapScreenDialog() {
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_window, null);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), R.style.TransparentDialogTheme);
+        builder.setView(dialogView);
+
+        AlertDialog dialog = builder.create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        }
+
+        dialogView.findViewById(R.id.btnMainScreen).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+
+        dialogView.findViewById(R.id.btnBigScreen).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTalkieBigFragment();
+                dialog.dismiss();
+            }
+        });
+
+        dialogView.findViewById(R.id.btnTrafficMapScreen).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openMapFragment();
+                dialog.dismiss();
+            }
+        });
+
+        dialogView.findViewById(R.id.btnCancel).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+
+        dialog.show();
     }
 
     private void openCallSmsFragment() {
@@ -603,30 +834,92 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
             alert.show();
             return;
         }
-        Fragment f = getFragmentManager().findFragmentByTag(CallSmsListFragment.TAG);
-        if (f instanceof CallSmsListFragment) {
-            getFragmentManager().popBackStackImmediate(f.getClass().getName(), 0);
-        } else {
 
-            CallSmsListFragment fragment = CallSmsListFragment.newInstance();
-            fragment.setStyle(DialogFragment.STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
-            fragment.show(getFragmentManager(), CallSmsListFragment.TAG);
-        }
+        HttpRequestParams params = HttpRequestParams.getInstance()
+                .buildUrl("http", "kghparnter.com", "SmartelWebapp/api/v1/registrants")
+                .addParam("cid", GlobalVars.ChannelId)
+                .setMethods(HttpRequestParams.Methods.Get);
+        
+        HttpRequestAsync.excute(params, new HttpRequestAsync.OnCompleteListener() {
+            @Override
+            public void onSuccess(String result) {
+                try {
+                    JSONObject json = new JSONObject(result);
+                    if (json.getInt("code") == 200) {
+                        JSONArray msg = json.getJSONArray("msg");
+                        List<PhonebookReader.Member> list = new ArrayList<>();
+                        for (int i = 0; i < msg.length(); i++) {
+                            JSONObject obj = msg.getJSONObject(i);
+                            PhonebookReader.Member member = new PhonebookReader.Member();
+                            member.id = obj.optInt("id");
+                            member.name = obj.optString("user_nickname");
+                            member.mobilePhone = obj.optString("user_phone_number");
+                            list.add(member);
+                        }
+
+                        Fragment f = getFragmentManager().findFragmentByTag(CallSmsListFragment.TAG);
+                        if (f instanceof CallSmsListFragment) {
+                            getFragmentManager().popBackStackImmediate(f.getClass().getName(), 0);
+                        } else {
+                            CallSmsListFragment fragment = CallSmsListFragment.newInstance();
+                            fragment.setMemberList(list);
+                            fragment.setStyle(DialogFragment.STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
+                            fragment.show(getFragmentManager(), CallSmsListFragment.TAG);
+                        }
+                    } else {
+                        Toast.makeText(getActivity(), "Failed to load list", Toast.LENGTH_SHORT).show();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Toast.makeText(getActivity(), "Error parsing list", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFail(String result) {
+                Toast.makeText(getActivity(), "Network Error", Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(int code, String result) {
+                Toast.makeText(getActivity(), "Server Error: " + code, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void openChannelList() {
+
         Fragment f = getFragmentManager().findFragmentByTag(ChannelListFragment.TAG);
+
         if (f instanceof ChannelListFragment) {
             getFragmentManager().popBackStackImmediate(f.getClass().getName(), 0);
         } else {
 
             ChannelListFragment fragment = ChannelListFragment.newInstance();
-            fragment.setStyle(DialogFragment.STYLE_NO_TITLE, android.R.style.Theme_Holo_Dialog);
+            fragment.setStyle(DialogFragment.STYLE_NO_TITLE, 0);
             fragment.setOnClickChannelChangeListener(new OnClickChannelChangeListener() {
                 @Override
                 public void changeChannel(ChannelsEntity channel) {
                     joinChannel(channel);
 
+                }
+            });
+            fragment.setOnClickCreateChannelListener(new OnClickCreateChannelListener() {
+                @Override
+                public void createChannel() {
+                    onClickChannelCreate();
+                }
+            });
+            fragment.setOnClickCallSmsListener(new OnClickCallSmsListener() {
+                @Override
+                public void callSms() {
+                    openCallSmsFragment();
+                }
+            });
+            fragment.setOnClickShareListener(new OnClickShareListener() {
+                @Override
+                public void share() {
+                    clickShareBtn();
                 }
             });
             fragment.show(getFragmentManager(), ChannelListFragment.TAG);
@@ -658,7 +951,6 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         service.requestIndividual(destUser);
         String cid = IndividualClass.buildChannelId(curUser.id, destUser.id);
 
-        ((TextView) getView().findViewById(R.id.tkChannelsBt)).setText(getString(R.string.channel) + cid);
         ((TextView) getView().findViewById(R.id.tkChannelNameTv)).setText(IndividualClass.buildChannelTitle(curUser));
         ((TextView) getView().findViewById(R.id.tkUsersCounterBt)).setText("");
     }
@@ -667,7 +959,23 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         ShopFragment fragment = ShopFragment.newInstance();
         fragment.setStyle(DialogFragment.STYLE_NO_TITLE, 0);
         fragment.show(getFragmentManager(), ShopFragment.TAG);
+    }
 
+    private void openSoundPicker(){
+        if(tkSoundBar.getVisibility() != View.VISIBLE){
+            tkSoundBar.setVisibility(View.VISIBLE);
+            volumeHandler.removeCallbacks(volumeRunnable);
+            volumeHandler.postDelayed(volumeRunnable, 5000);
+        }else{
+            volumeHandler.removeCallbacks(volumeRunnable);
+            tkSoundBar.setVisibility(View.GONE);
+        }
+    }
+
+    private void openTrafficTipFragment(){
+        TrafficTipFragment fragment = TrafficTipFragment.newInstance();
+        fragment.setStyle(DialogFragment.STYLE_NO_TITLE, 0);
+        fragment.show(getFragmentManager(), TrafficTipFragment.TAG);
     }
 
     @Override
@@ -675,13 +983,14 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         super.onResume();
         WsLog.d("onResume");
         getActivity().stopService(new Intent(getActivity(), FloatingButtonService.class));
-
+        clockHandler.post(clockRunnable);
     }
 
     @Override
     public void onPause() {
         super.onPause();
         getActivity().startService(new Intent(getActivity(), FloatingButtonService.class));
+        clockHandler.removeCallbacks(clockRunnable);
     }
 
     @Override
@@ -689,6 +998,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         super.onDestroyView();
         micView = null;
         tvMyName = null;
+        tkClock = null;
     }
 
     @Override
@@ -706,6 +1016,11 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
             getActivity().unbindService(conn);
             bound = false;
         }
+
+        if (locationHandler != null && locationRunnable != null) {
+            locationHandler.removeCallbacks(locationRunnable);
+        }
+
         try {
             unregisterReceivers(myEarphoneReceiver, talkerEarphoneReceiver, stateReceiver, dialogReceiver);
             getActivity().stopService(new Intent(getActivity(), TalkieService.class));
@@ -729,6 +1044,8 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         }).sendEmptyMessageDelayed(0, 2000);
 
     }
+    private Handler locationHandler = new Handler();
+    private Runnable locationRunnable;
 
 
     @Override
@@ -759,19 +1076,28 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         final View view = inflater.inflate(R.layout.fragment_talkie, container, false);
 
         tvMyName = view.findViewById(R.id.tkMyNameTv);
+        tkSoundBar = view.findViewById(R.id.tkSoundBar);
+        tkTrafficTipBt = view.findViewById(R.id.tkTrafficTipBtn);
+        tkClock = view.findViewById(R.id.tkClock);
 
         bindOnClickListener(view,R.id.tkChannelsBt);
         bindOnClickListener(view,R.id.tkCallSmsBt);
         bindOnClickListener(view,R.id.tkShutdownBt);
-        bindOnClickListener(view,R.id.tkTripBt);
+//        bindOnClickListener(view,R.id.tkTripBt);
         bindOnClickListener(view,R.id.tkBusLinkBt);
         bindOnClickListener(view,R.id.tkCreateChannelBt);
         bindOnClickListener(view,R.id.tkUsersCounterBt);
         bindOnClickListener(view,R.id.tkEmergencyBt);
         bindOnClickListener(view,R.id.tkPreferenceBt);
         bindOnClickListener(view,R.id.tkTimeRemainsBt);
+        bindOnClickListener(view,R.id.tkTimeExtensionBt);
+        bindOnClickListener(view,R.id.tkMapBt);
         bindOnClickListener(view,R.id.tkIndividualChannelBt);
         bindOnClickListener(view,R.id.tkShopBt);
+        bindOnClickListener(view,R.id.tkShowSound);
+        bindOnClickListener(view,R.id.tkTrafficTipBtn);
+
+        view.findViewById(R.id.tkTrafficTipBtn).setVisibility(SharedPreferencesCache.getPreference().showTrafficTip ? View.VISIBLE : View.GONE);
 
         view.findViewById(R.id.btnShare).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -797,7 +1123,22 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         layoutMic.requestFocus();
 
         setupVolumeControl(view);
-
+        SeekBar volumeSeek = view.findViewById(R.id.tkVolumeSeek);
+        volumeSeek.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        volumeHandler.removeCallbacks(volumeRunnable);
+                        break;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        volumeHandler.postDelayed(volumeRunnable, 5000);
+                        break;
+                }
+                return false;
+            }
+        });
 
         return view;
     }
