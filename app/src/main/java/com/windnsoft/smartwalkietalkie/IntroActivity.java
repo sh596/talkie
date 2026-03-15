@@ -82,7 +82,7 @@ public class IntroActivity extends Activity {
 
             @Override
             public void onFalse() {
-                Toast.makeText(IntroActivity.this, "인터넷에 연결할 수 없습니다.", Toast.LENGTH_SHORT).show();
+                // checkNetwork에서 다이얼로그를 띄우므로 여기서는 별도 처리를 하지 않거나 종료합니다.
                 finish();
             }
         };
@@ -116,30 +116,34 @@ public class IntroActivity extends Activity {
         fragment.show(getFragmentManager(), PrivacyAgreementFragment.TAG);
     }
 
-    private void checkNetwork(OnGeneralResultListener listener) {
+    private boolean getValueForBool(String key, boolean defaultValue) {
+        // PrivacyAgreementFragment에서 결과를 가져오는 로직이 필요할 수 있으나, 기존 코드 유지
+        return SharedPreferencesCache.getPolicyAgreement(); 
+    }
+
+    private void checkNetwork(final OnGeneralResultListener listener) {
         if (!NetworkStateReceiver.getInstance().isNetworkAvailable()) {
             AlertDialog.Builder alert = new AlertDialog.Builder(IntroActivity.this);
-            alert.setNegativeButton(getString(R.string.btn_cancel), new DialogInterface.OnClickListener() {
+            alert.setTitle("네트워크 오류");
+            alert.setMessage("인터넷에 연결할 수 없습니다.\n재시도 하겠습니까?");
+            alert.setCancelable(false);
+            alert.setNegativeButton("종료", new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialogInterface, int i) {
                     finish();
                 }
             });
-            alert.setPositiveButton(getString(R.string.confirm), new DialogInterface.OnClickListener() {
+            alert.setPositiveButton("재시도", new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     dialog.dismiss();
                     BaseApplication.restartApp();
                 }
             });
-            alert.setMessage("인터넷에 연결할 수 없습니다.\n재시도 하겠습니까?");
             alert.show();
-            return;
         } else {
             listener.onTrue();
-            return;
         }
-
     }
 
     void checkVersion(final OnGeneralResultListener listener) {

@@ -1,5 +1,7 @@
 package com.windnsoft.smartwalkietalkie.Receiver;
 
+import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.socketInstance;
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -8,7 +10,9 @@ import android.net.NetworkInfo;
 import android.util.Log;
 
 import com.windnsoft.smartwalkietalkie.Common.BaseApplication;
+import com.windnsoft.smartwalkietalkie.Common.TTSClass;
 import com.windnsoft.smartwalkietalkie.R;
+import com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl;
 
 /**
  * Created by Windn(Windnsoft@gmail.com) on 2016.
@@ -36,47 +40,28 @@ public class NetworkStateReceiver extends BroadcastReceiver {
 
             if (ni != null && ni.isConnectedOrConnecting()) {
                 Log.i(TAG, "Network " + ni.getTypeName() + " connected");
-            } else if (intent.getBooleanExtra(ConnectivityManager.EXTRA_NO_CONNECTIVITY, Boolean.FALSE)) {
+                if (isNetworkOfflined) {
+                    setNetworkOfflined(false);
+                    TTSClass.ttsInstecne().speech("데이터 연결됨");
+                    // 네트워크가 복구되면 다이얼로그를 닫습니다.
+                    socketInstance().checkSockets();
+                    BaseApplication.hideRestartDialog();
+                }
+            } else if (intent.getBooleanExtra(ConnectivityManager.EXTRA_NO_CONNECTIVITY, Boolean.FALSE) || (ni == null || !ni.isConnected())) {
                 Log.d(TAG, "There's no network connectivity");
 
-/*
-                final Activity uiActivity = BaseApplication.getUiActivity();
-                uiActivity.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        AlertDialog.Builder alert = new AlertDialog.Builder(uiActivity);
-                        alert.setPositiveButton(uiActivity.getString(R.string.confirm), new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                dialog.dismiss();
-                            }
-                        });
-                        alert.setMessage("인터넷 연결이 끊어졌습니다. 5초후 재시도합니다");
-                        alert.show();
-                    }
-                });
-*/
-                try {
-                    BaseApplication.getApplication().unregisterReceiver(getInstance());
-                } catch (Exception e) {
+                if (!isNetworkOfflined) {
+                    setNetworkOfflined(true);
+                    TTSClass.ttsInstecne().speech("데이터 끊어짐   재접속 시도중");
                 }
 
                 if (!BaseApplication.isActivityVisible()) {
-                    setNetworkOfflined(true);
                     BaseApplication.destroy();
                     return;
                 } else {
-                    setNetworkOfflined(true);
-                    BaseApplication.showRestartDialog(BaseApplication.getApplication().getString(R.string.restart_cause_network));
+                    // 요청하신 텍스트로 수정: "재접속 시도 중입니다..."
+                    BaseApplication.showRestartDialog("재접속 시도 중입니다...");
                 }
-
-//                try {
-//                    Thread.sleep(5000);
-//                } catch (InterruptedException e) {
-//                    e.printStackTrace();
-//                }
-//
-//                BaseApplication.restartApp();
             }
         }
     }

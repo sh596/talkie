@@ -27,9 +27,26 @@ public class MediaButtonIntentReceiver extends BroadcastReceiver {
                     case KeyEvent.KEYCODE_CALL:
                     case KeyEvent.KEYCODE_HEADSETHOOK:
                     case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                    case KeyEvent.KEYCODE_MEDIA_PLAY:
+                    case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                    case KeyEvent.KEYCODE_MEDIA_STOP:
                         context.sendBroadcast(new Intent(GlobalVars.IntentKeyMediaButton));
                         break;
                 }
+            } else if (key.getAction() == KeyEvent.ACTION_DOWN) {
+                 switch (key.getKeyCode()) {
+                    case KeyEvent.KEYCODE_CALL:
+                    case KeyEvent.KEYCODE_HEADSETHOOK:
+                    case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                     case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                    case KeyEvent.KEYCODE_MEDIA_PLAY:
+                    case KeyEvent.KEYCODE_MEDIA_STOP:
+                        context.sendBroadcast(new Intent(GlobalVars.IntentKeyMediaButtonDown));
+
+                        // You can also broadcast DOWN action if your TalkieService needs to distinguish
+                        // Context.sendBroadcast(new Intent(GlobalVars.IntentKeyMediaButtonDown));
+                        break;
+                 }
             }
         } catch (RuntimeException e) {
             e.printStackTrace();

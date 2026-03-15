@@ -50,6 +50,8 @@ import android.content.pm.ServiceInfo;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -65,6 +67,7 @@ import android.os.Message;
 import android.os.PowerManager;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.widget.Toast;
 
@@ -124,6 +127,7 @@ public class TalkieService extends Service {
 
     private AudioManager audioManager;
     private BroadcastReceiver micKeyBroadcastReceiver;
+    private MediaSession mediaSession;
 
     private volatile boolean isDestroyed = false;
 
@@ -318,6 +322,7 @@ public class TalkieService extends Service {
         initWakeLock();
         initWifiLock();
         initWorker();
+        initMediaSession();
 
         createChannelIfNeeded();
 
@@ -333,6 +338,41 @@ public class TalkieService extends Service {
         setupSocketInstanceInService();
         startAddressUpdates();
         LocationSpeed.getInstance().start();
+    }
+
+    private void initMediaSession() {
+        ComponentName eventReceiver = new ComponentName(getPackageName(), MediaButtonIntentReceiver.class.getName());
+        mediaSession = new MediaSession(this, "TalkieService");
+        mediaSession.setCallback(new MediaSession.Callback() {
+            @Override
+            public boolean onMediaButtonEvent(@NonNull Intent mediaButtonIntent) {
+                KeyEvent keyEvent = mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                if (keyEvent != null) {
+                    int action = keyEvent.getAction();
+                    int keyCode = keyEvent.getKeyCode();
+
+                    // PTT용으로 사용할 키코드 세분화 필터링
+                    boolean isPttKey = (keyCode == KeyEvent.KEYCODE_HEADSETHOOK ||
+                            keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+                            keyCode == KeyEvent.KEYCODE_MEDIA_PLAY ||
+                            keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE ||
+                            keyCode == KeyEvent.KEYCODE_MEDIA_STOP ||
+                            keyCode == KeyEvent.KEYCODE_CALL);
+
+                    if (isPttKey) {
+                        onPttEvent(action);
+                    }
+                }
+                return true;
+            }
+        });
+
+        PlaybackState state = new PlaybackState.Builder()
+                .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP)
+                .setState(PlaybackState.STATE_PLAYING, 0, 1.0f)
+                .build();
+        mediaSession.setPlaybackState(state);
+        mediaSession.setActive(true);
     }
 
     private void initWorker() {
@@ -393,6 +433,11 @@ public class TalkieService extends Service {
         HotWordManager.getInstance(this).stopListening();
         isDestroyed = true;
         WsLog.i("[TalkieService] onDestroy");
+
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+        }
 
         publishTimer.removeCallbacksAndMessages(null);
         requestTimeout.removeCallbacksAndMessages(null);
@@ -469,11 +514,10 @@ public class TalkieService extends Service {
                 switch (msg.what) {
                     case whatServiceCheckMsg:
                         safeRun(() -> {
-                            if (state.equals(State.TALKING)) stopPublishing();
+                            if (state.equals(State.TALKING) || state.equals(State.REQUEST)) stopPublishing();
                             if (state.equals(State.HEARING)) stopSubscribe();
                         });
                         postSimpleState("네트워크 불안정");
-
                         return true;
                     case whatRestartApp:
                         BaseApplication.restartApp();
@@ -598,6 +642,7 @@ public class TalkieService extends Service {
             public void onChannelClosed() {
                 connState = ConnectionState.DISCONNECTED;
                 handler.sendEmptyMessage(whatServiceCheckMsg);
+                connect();
             }
 
             @Override
@@ -1479,6 +1524,8 @@ public class TalkieService extends Service {
                 try{
                     if(GlobalVars.IntentKeyMediaButton.equals(a)){
                         onPttEvent(MotionEvent.ACTION_DOWN);
+                    } else if(GlobalVars.IntentKeyMediaButtonDown.equals(a)){
+                        onPttEvent(MotionEvent.ACTION_DOWN);
                     } else if(GlobalVars.IntentKeySeecodeBtnPress.equals(a)){
                         onPttEvent(MotionEvent.ACTION_DOWN);
                     }else if(GlobalVars.IntentKeySeecodeBtnRelease.equals(a)){
@@ -1492,6 +1539,7 @@ public class TalkieService extends Service {
         };
         IntentFilter f = new IntentFilter();
         f.addAction(GlobalVars.IntentKeyMediaButton);
+        f.addAction(GlobalVars.IntentKeyMediaButtonDown);
         f.addAction(GlobalVars.IntentKeySeecodeBtnPress);
         f.addAction(GlobalVars.IntentKeySeecodeBtnRelease);
         f.setPriority(1000);

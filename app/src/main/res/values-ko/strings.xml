@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">T(티) 워키토키</string>
+    <string name="app_name">🎙️T(티) 워키토키</string>
     <string name="noti_text">T(티) 워키토키 실행중</string>
 
     <string name="btn_cancel">취소</string>

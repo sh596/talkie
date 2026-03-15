@@ -49,6 +49,8 @@ public class GlobalVars {
     public static ArrayList<Long> alreadyLeaveUserList = new ArrayList<>();
 
     public final static String IntentKeyMediaButton = "windnsoft.smartwalkietalkie.mediabutton";
+    public final static String IntentKeyMediaButtonDown = "windnsoft.smartwalkietalkie.mediabuttondown";
+
     public final static String IntentKeySeecodeBtnRelease = "windnsoft.smartwalkietalkie.seecoderelease";
     public final static String IntentKeySeecodeBtnPress = "windnsoft.smartwalkietalkie.seecodepress";
 

@@ -219,12 +219,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:src="@drawable/map" />
+                    android:src="@drawable/menu" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="교통지도"
+                    android:text="메뉴"
                     android:layout_marginTop="4dp"
                     android:textColor="#9D9D9D"
                     android:textSize="14dp"
@@ -541,7 +541,6 @@
                 >
                 <TextView
                     android:id="@+id/tkClock"
-                    android:padding="8dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     tools:text="13:00"

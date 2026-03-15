@@ -24,6 +24,7 @@ import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_USER_
 import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_USER_NAME;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.app.DialogFragment;
 import android.app.Fragment;
 import android.content.BroadcastReceiver;
@@ -35,6 +36,7 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Bundle;
@@ -45,6 +47,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -421,11 +424,14 @@ public class TalkieMapFragment extends Fragment implements View.OnClickListener,
         bindOnClickListener(view, R.id.mapEmergencyBt);
         bindOnClickListener(view, R.id.mapUserBt);
         bindOnClickListener(view, R.id.mapRefreshBt);
+        bindOnClickListener(view, R.id.mapMenuBt);
     }
 
 
     private void bindOnClickListener(View view, int id) {
-        view.findViewById(id).setOnClickListener(this);
+        if (view.findViewById(id) != null) {
+            view.findViewById(id).setOnClickListener(this);
+        }
     }
     private void bindInitialData(TextView view, String data){
         view.setText(data);
@@ -478,7 +484,75 @@ public class TalkieMapFragment extends Fragment implements View.OnClickListener,
                 requestUserList();
                 fetchEventInfo();
                 break;
+            case R.id.mapMenuBt:
+                openMapScreenDialog();
+                break;
         }
+    }
+
+    private void openMapScreenDialog() {
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_window, null);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setView(dialogView);
+
+        AlertDialog dialog = builder.create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        }
+
+        dialogView.findViewById(R.id.btnMainScreen).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTalkieFragment();
+                dialog.dismiss();
+            }
+        });
+
+        dialogView.findViewById(R.id.btnBigScreen).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTalkieBigFragment();
+                dialog.dismiss();
+            }
+        });
+
+        dialogView.findViewById(R.id.btnTrafficMapScreen).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+
+        dialogView.findViewById(R.id.btnCancel).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+
+        dialog.show();
+    }
+
+    private void openTalkieFragment() {
+        SharedPreferencesCache.setLastUsedScreen("Normal");
+        getActivity().getFragmentManager().popBackStack(null, android.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        TalkieFragment fragment = new TalkieFragment();
+        getActivity().getFragmentManager().beginTransaction()
+                .replace(R.id.container_main, fragment)
+                .commit();
+    }
+
+    private void openTalkieBigFragment() {
+        SharedPreferencesCache.setLastUsedScreen("Big");
+        getActivity().getFragmentManager().popBackStack(null, android.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        TalkieBigFragment fragment = new TalkieBigFragment();
+        getActivity().getFragmentManager().beginTransaction()
+                .replace(R.id.container_main, fragment)
+                .commit();
     }
 
     @Override
@@ -878,14 +952,15 @@ public class TalkieMapFragment extends Fragment implements View.OnClickListener,
             public void onChangeSpeed(int speed) {
                 if (getView() != null && micView.getState() != HEARING) {
                     CardView mapSpeedCard = (CardView) getView().findViewById(R.id.mapTalkerSpeedCard);
+                    TextView mySpeedTxt = (TextView) getView().findViewById(R.id.mapTalkerSpeedTxt);
                     if (pref.showMySpeed) {
-                        TextView mySpeedTxt = (TextView) getView().findViewById(R.id.mapTalkerSpeedTxt);
                         if (mySpeedTxt != null){
                             mapSpeedCard.setVisibility(View.VISIBLE);
                             mySpeedTxt.setText(speed + " Km/h");
                         }
                     }else{
-                        mapSpeedCard.setVisibility(View.GONE);
+                        mapSpeedCard.setVisibility(View.VISIBLE);
+                        mySpeedTxt.setText("속도표시OFF");
                     }
                 }
             }

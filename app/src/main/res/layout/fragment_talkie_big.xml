@@ -44,12 +44,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:src="@drawable/map" />
+                    android:src="@drawable/menu" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="교통지도"
+                    android:text="메뉴"
                     android:layout_marginTop="4dp"
                     android:textColor="#9D9D9D"
                     android:textSize="14dp"
@@ -261,82 +261,6 @@
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-        <LinearLayout
-            android:id="@+id/tkBigCallerInfoLL"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginHorizontal="20dp"
-            android:layout_weight="1"
-            android:background="@drawable/xml_btn_default"
-            android:gravity="center"
-            android:visibility="gone"
-            android:orientation="horizontal">
-
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/callerInfo"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="#FFFFFFFF"
-                android:textSize="20dp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.5"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tkBigTalkerSpeedTxt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text=""
-                    android:textAppearance="?android:attr/textAppearanceLarge"
-                    android:textColor="#5E8ECF"
-                    android:textSize="20dp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/tkBigTalkerEarphoneLayout"
-                android:layout_weight="1"
-                android:layout_width="0dp"
-                android:gravity="center"
-                android:visibility="visible"
-                android:layout_height="match_parent">
-                <TextView
-                    android:id="@+id/tkBigTalkerEarphoneTxt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/earphonestate"
-                    android:visibility="gone"
-                    android:fontFamily="@font/suit_b"
-                    android:textColor="#fff"
-                    android:textSize="20dp"/>
-
-                <ImageView
-                    android:id="@+id/tkBigTalkerBluetoothImg"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginVertical="8dp"
-                    android:visibility="gone"
-                    android:contentDescription="bluetooth status"
-                    android:src="@drawable/bluetooth_on"
-                    tools:ignore="HardcodedText" />
-            </LinearLayout>
-
-
-        </LinearLayout>
-
 
         <FrameLayout
             android:id="@+id/tkBigLayout_bg4"

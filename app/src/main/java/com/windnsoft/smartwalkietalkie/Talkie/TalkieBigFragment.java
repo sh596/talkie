@@ -73,7 +73,7 @@ import com.windnsoft.smartwalkietalkie.Individual.IndividualClass;
 import com.windnsoft.smartwalkietalkie.Individual.IndividualFragment;
 import com.windnsoft.smartwalkietalkie.Individual.OnClickIndividualUserListener;
 import com.windnsoft.smartwalkietalkie.R;
-import com.windnsoft.smartwalkietalkie.Units.MicView;
+import com.windnsoft.smartwalkietalkie.Units.MicViewBig;
 import com.windnsoft.smartwalkietalkie.Users.UserEntity;
 import com.windnsoft.smartwalkietalkie.Users.UsersInChannelFragment;
 import com.windnsoft.smartwalkietalkie.Util.Utils;
@@ -92,10 +92,10 @@ import java.util.Date;
 import java.util.Locale;
 
 import static com.windnsoft.smartwalkietalkie.SocketControl.SocketMediaControl.socketInstance;
-import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.HEARING;
-import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.REQUEST;
-import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.TALKING;
-import static com.windnsoft.smartwalkietalkie.Units.MicView.StateEnum.WAIT;
+import static com.windnsoft.smartwalkietalkie.Units.MicViewBig.StateEnum.HEARING;
+import static com.windnsoft.smartwalkietalkie.Units.MicViewBig.StateEnum.REQUEST;
+import static com.windnsoft.smartwalkietalkie.Units.MicViewBig.StateEnum.TALKING;
+import static com.windnsoft.smartwalkietalkie.Units.MicViewBig.StateEnum.WAIT;
 import static com.windnsoft.smartwalkietalkie.service.TalkieContract.ACTION_STATE;
 import static com.windnsoft.smartwalkietalkie.service.TalkieContract.DIALOG_STATE;
 import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EARPHONE_STATE;
@@ -120,9 +120,9 @@ import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_TALKE
 import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_USER_COUNT;
 import static com.windnsoft.smartwalkietalkie.service.TalkieContract.TALKER_EARPHONE_STATE;
 
-public class TalkieBigFragment extends Fragment implements View.OnClickListener, View.OnTouchListener {
+public class TalkieBigFragment extends Fragment implements View.OnClickListener, View.OnTouchListener, MainScreenController {
     final int RequestPermission = 48;
-    MicView micView;
+    MicViewBig micView;
     private OnCompleteListener onCompleteListener;
 
     public TalkieBigFragment setOnCompleteListener(OnCompleteListener listener) {
@@ -166,34 +166,14 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
     private final BroadcastReceiver talkerEarphoneReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-
-            boolean talkerEar = intent.getBooleanExtra(EXTRA_TALKER_EARPHONE, false);
-            boolean talkerBt = intent.getBooleanExtra(EXTRA_TALKER_EARPHONE_BT, false);
-
-            TextView talkerEarPhoneTv = getView().findViewById(R.id.tkBigTalkerEarphoneTxt);
-            ImageView talkerBTImage = getView().findViewById(R.id.tkBigTalkerBluetoothImg);
-            if (talkerBTImage != null) {
-                if (talkerBt) {
-                    talkerBTImage.setVisibility(View.VISIBLE);
-                } else {
-                    talkerBTImage.setVisibility(View.GONE);
-                }
-            }
-            if (talkerEarPhoneTv != null) {
-                if (talkerEar) {
-                    talkerEarPhoneTv.setVisibility(View.VISIBLE);
-                } else {
-                    talkerEarPhoneTv.setVisibility(View.GONE);
-                }
-            }
-
+            // Not used in big layout anymore
         }
     };
 
     private final BroadcastReceiver myEarphoneReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            // My Earphone functionality may not be in big fragment layout but keeping logic safe
+            // Not used in big layout anymore
         }
     };
 
@@ -226,9 +206,6 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
 
             boolean emerBlink = intent.getBooleanExtra(EXTRA_EMERGENCY_BLINK, false);
 
-            if (getView().findViewById(R.id.tkBigCallerInfoLL) != null) {
-                getView().findViewById(R.id.tkBigCallerInfoLL).setVisibility(View.GONE);
-            }
             if ("TALKING".equals(s)) {
                 micView.setState(TALKING, true);
                 if (SharedPreferencesCache.getPreference().showMySpeed) {
@@ -240,9 +217,6 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
                 }
             } else if ("HEARING".equals(s)) {
                 micView.setState(HEARING, true);
-                if (getView().findViewById(R.id.tkBigCallerInfoLL) != null) {
-                    getView().findViewById(R.id.tkBigCallerInfoLL).setVisibility(View.VISIBLE);
-                }
             } else if ("REQUEST".equals(s)) {
                 micView.setState(REQUEST, true);
             } else if ("WAIT".equals(s)) {
@@ -659,7 +633,7 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
         return false;
     }
 
-
+    @Override
     public void stopThreads() {
         socketInstance().stopOpReader();
         socketInstance().stopKeepConnection();
@@ -688,6 +662,15 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
         getFragmentManager().beginTransaction().add(R.id.container_main, talkieMapFragment).addToBackStack(null).commit();
     }
 
+    private void openTalkieFragment() {
+        SharedPreferencesCache.setLastUsedScreen("Main");
+        stopLocationSpeed();
+        TalkieFragment fragment = new TalkieFragment();
+        getFragmentManager().beginTransaction()
+                .replace(R.id.container_main, fragment)
+                .commit();
+    }
+
     private void openMapScreenDialog() {
         LayoutInflater inflater = LayoutInflater.from(getContext());
         View dialogView = inflater.inflate(R.layout.dialog_window, null);
@@ -705,7 +688,7 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
         dialogView.findViewById(R.id.btnMainScreen).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                getFragmentManager().popBackStack();
+                openTalkieFragment();
                 dialog.dismiss();
             }
         });
@@ -794,14 +777,14 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
     public void onResume() {
         super.onResume();
         WsLog.d("onResume");
-        getActivity().stopService(new Intent(getActivity(), FloatingButtonService.class));
+        // 플로팅 뷰 끄는 로직 제거 (화면 전환 시 띄우지 않기 위해)
         clockHandler.post(clockRunnable);
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        getActivity().startService(new Intent(getActivity(), FloatingButtonService.class));
+        // 플로팅 뷰 띄우는 로직 제거 (화면 전환 시 띄우지 않기 위해)
         clockHandler.removeCallbacks(clockRunnable);
     }
 
@@ -843,6 +826,11 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
         if (onCompleteListener != null) {
             onCompleteListener.onComplete(null);
         }
+    }
+
+    @Override
+    public void joinChannel(final ChannelsEntity channel) {
+        if (service != null) service.joinChannel(channel);
     }
 
     @Override
@@ -924,7 +912,7 @@ public class TalkieBigFragment extends Fragment implements View.OnClickListener,
 
         LinearLayout layoutMic = view.findViewById(R.id.tkBigLayoutMic);
         if (layoutMic != null) {
-            micView = new MicView(getActivity());
+            micView = new MicViewBig(getActivity());
             layoutMic.addView(micView);
             layoutMic.setOnTouchListener(this);
             layoutMic.requestFocus();

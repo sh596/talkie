@@ -11,8 +11,8 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 108,
-      "versionName": "1.8.108-onestore",
+      "versionCode": 110,
+      "versionName": "1.8.110-onestore",
       "outputFile": "app-onestore-release.apk"
     }
   ],

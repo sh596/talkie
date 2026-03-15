@@ -73,10 +73,13 @@ import com.windnsoft.smartwalkietalkie.Receiver.SettingsContentObserver;
 import com.windnsoft.smartwalkietalkie.Receiver.WtCallReceiver;
 import com.windnsoft.smartwalkietalkie.Talkie.PreferenceFragment;
 import com.windnsoft.smartwalkietalkie.Talkie.TalkieFragment;
+import com.windnsoft.smartwalkietalkie.Talkie.TalkieBigFragment;
+import com.windnsoft.smartwalkietalkie.Talkie.MainScreenController;
 import com.windnsoft.smartwalkietalkie.Users.LoginFragment;
 import com.windnsoft.smartwalkietalkie.Users.UserEntity;
 import com.windnsoft.smartwalkietalkie.Users.UsersOperator;
 import com.windnsoft.smartwalkietalkie.Util.OneStoreUpdateChecker;
+import com.windnsoft.smartwalkietalkie.service.FloatingButtonService;
 import com.windnsoft.smartwalkietalkie.service.FloatingService;
 import com.windnsoft.smartwalkietalkie.service.ForegroundNotiService;
 import com.windnsoft.smartwalkietalkie.service.TalkieService;
@@ -104,7 +107,6 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity {
 
     boolean initialized;
-    TalkieFragment mainFragment;
     Thread.UncaughtExceptionHandler mUEHandler;
 
     SettingsContentObserver mSettingsContentObserver;
@@ -112,6 +114,7 @@ public class MainActivity extends AppCompatActivity {
     private Handler mainHandler;
     private boolean isDestroying = false;
     private boolean isRestarting = false;
+    private AlertDialog mRestartDialog;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -193,6 +196,14 @@ public class MainActivity extends AppCompatActivity {
 */
     }
 
+    private MainScreenController getMainFragment() {
+        Fragment current = getFragmentManager().findFragmentById(R.id.container_main);
+        if (current instanceof MainScreenController) {
+            return (MainScreenController) current;
+        }
+        return null;
+    }
+
     private void copyAssetFile(Context context, String assetPath, File outFile) throws IOException {
         InputStream in = context.getAssets().open(assetPath);
         outFile.getParentFile().mkdirs();
@@ -238,7 +249,10 @@ public class MainActivity extends AppCompatActivity {
         Uri data = intent.getData();
         if(data != null) {
             handleDeepLink(data);
-            mainFragment.joinChannel(SharedPreferencesCache.getLastChannel());
+            MainScreenController mainFragment = getMainFragment();
+            if (mainFragment != null) {
+                mainFragment.joinChannel(SharedPreferencesCache.getLastChannel());
+            }
         }
     }
 
@@ -422,6 +436,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        stopService(new Intent(this, FloatingButtonService.class));
         BaseApplication.setUiActivity(this);
         BaseApplication.activityResumed();
         WsLog.i("onResume: network offlined:" + NetworkStateReceiver.isNetworkOfflined());
@@ -434,7 +449,10 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = getIntent();
         if (intent != null && intent.getBooleanExtra("openUserInfo", false)) {
             intent.removeExtra("openUserInfo"); // 한 번만 실행하도록 제거
-            mainFragment.requestUserList();
+            MainScreenController mainFragment = getMainFragment();
+            if (mainFragment != null) {
+                mainFragment.requestUserList();
+            }
         }
     }
 
@@ -443,8 +461,14 @@ public class MainActivity extends AppCompatActivity {
         if (!isFinishing()) {
             if (isDestroying) return;
             initialized = true;
-            mainFragment = new TalkieFragment();
-            getFragmentManager().beginTransaction().add(R.id.container_main, mainFragment).commitAllowingStateLoss();
+            String lastScreen = SharedPreferencesCache.getLastUsedScreen();
+            Fragment frag;
+            if ("Big".equals(lastScreen)) {
+                frag = new TalkieBigFragment();
+            } else {
+                frag = new TalkieFragment();
+            }
+            getFragmentManager().beginTransaction().replace(R.id.container_main, frag).commitAllowingStateLoss();
         }
     }
 
@@ -452,6 +476,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        startService(new Intent(this, FloatingButtonService.class));
         BaseApplication.activityPaused();
     }
 
@@ -515,6 +540,7 @@ public class MainActivity extends AppCompatActivity {
 //        unregisterReceiver();
 //        ((AudioManager) getSystemService(AUDIO_SERVICE)).unregisterMediaButtonEventReceiver(new ComponentName(this, MediaButtonIntentReceiver.class));
 
+        MainScreenController mainFragment = getMainFragment();
         if (mainFragment != null) {
 //            mainFragment.stopThreads();
 //            mainFragment.unregisterReceivers();
@@ -533,6 +559,7 @@ public class MainActivity extends AppCompatActivity {
         unregisterReceiver();
         ((AudioManager) getSystemService(AUDIO_SERVICE)).unregisterMediaButtonEventReceiver(new ComponentName(MainActivity.this, MediaButtonIntentReceiver.class));
 
+        MainScreenController mainFragment = getMainFragment();
         if (mainFragment != null) {
             mainFragment.stopThreads();
 //                                mainFragment.destroy();
@@ -683,7 +710,7 @@ public class MainActivity extends AppCompatActivity {
             mainHandler = new Handler(new Handler.Callback() {
                 @Override
                 public boolean handleMessage(Message message) {
-                    WsLog.i("mainHandler called");
+                    WsLog.i("mainHandler called: " + message.what);
 
                     switch (message.what) {
                         case BaseApplication.MainHandler_Restart:
@@ -711,31 +738,30 @@ public class MainActivity extends AppCompatActivity {
                             return true;
 
                         case BaseApplication.MainHandler_Dialog_Restart:
+                            if (mRestartDialog != null && mRestartDialog.isShowing()) {
+                                mRestartDialog.dismiss();
+                            }
                             AlertDialog.Builder alert = new AlertDialog.Builder(MainActivity.this);
+                            alert.setTitle("네트워크 오류");
                             alert.setMessage((String) message.obj);
-                            alert.setPositiveButton(getString(R.string.confirm), new DialogInterface.OnClickListener() {
+                            alert.setCancelable(false);
+                            alert.setPositiveButton("앱 종료", new DialogInterface.OnClickListener() {
                                 @Override
                                 public void onClick(DialogInterface dialog, int which) {
-                                    restart();
+                                    BaseApplication.destroy();
                                     dialog.dismiss();
                                 }
                             });
-                            alert.setNegativeButton(getString(R.string.btn_cancel), new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialogInterface, int i) {
-                                    destroy();
-                                    dialogInterface.dismiss();
-                                }
-                            });
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-                                alert.setOnDismissListener(new DialogInterface.OnDismissListener() {
-                                    @Override
-                                    public void onDismiss(DialogInterface dialogInterface) {
-                                        BaseApplication.restartApp();
-                                    }
-                                });
+                            
+                            mRestartDialog = alert.create();
+                            mRestartDialog.show();
+                            return true;
+
+                        case BaseApplication.MainHandler_Dialog_Dismiss:
+                            if (mRestartDialog != null && mRestartDialog.isShowing()) {
+                                mRestartDialog.dismiss();
+                                mRestartDialog = null;
                             }
-                            alert.show();
                             return true;
                     }
                     return false;
@@ -748,6 +774,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         boolean ret = false;
+        WsLog.w(event.getAction() + "//" + event.getKeyCode());
+
+        MainScreenController mainFragment = getMainFragment();
         if (mainFragment != null) {
             ret = mainFragment.dispatchKeyEvent(event);
         }

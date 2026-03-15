@@ -15,7 +15,7 @@ import androidx.annotation.NonNull;
 
 import com.naver.maps.map.NaverMapSdk;
 import com.windnsoft.smartwalkietalkie.General.WsLog;
-import com.windnsoft.smartwalkietalkie.MainActivity;
+import com.windnsoft.smartwalkietalkie.IntroActivity;
 import com.windnsoft.smartwalkietalkie.service.ForegroundNotiService;
 
 /**
@@ -32,6 +32,7 @@ public class BaseApplication extends Application {
     final public static int MainHandler_Destroy = 404;
     final public static int MainHandler_Restart = 400;
     final public static int MainHandler_Dialog_Restart = 101;
+    final public static int MainHandler_Dialog_Dismiss = 102;
     private static Handler MainHandler;
 
     private static PendingIntent mPendingIntent;
@@ -102,7 +103,8 @@ public class BaseApplication extends Application {
 //            MainHandler = null;
             return;
         } else {
-            Intent mStartActivity = new Intent(instance, MainActivity.class);
+            // IntroActivity부터 다시 시작하도록 수정
+            Intent mStartActivity = new Intent(instance, IntroActivity.class);
             int mPendingIntentId = 123456;
             mPendingIntent = PendingIntent.getActivity(instance, mPendingIntentId, mStartActivity, PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             mgr = (AlarmManager) instance.getSystemService(Context.ALARM_SERVICE);
@@ -151,6 +153,12 @@ public class BaseApplication extends Application {
             msg.what = MainHandler_Dialog_Restart;
             msg.obj = text;
             MainHandler.sendMessage(msg);
+        }
+    }
+
+    public static void hideRestartDialog() {
+        if (MainHandler != null) {
+            MainHandler.sendEmptyMessage(MainHandler_Dialog_Dismiss);
         }
     }
 

@@ -122,7 +122,7 @@ import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_TALKE
 import static com.windnsoft.smartwalkietalkie.service.TalkieContract.EXTRA_USER_COUNT;
 import static com.windnsoft.smartwalkietalkie.service.TalkieContract.TALKER_EARPHONE_STATE;
 
-public class TalkieFragment extends Fragment implements View.OnClickListener, View.OnTouchListener {
+public class TalkieFragment extends Fragment implements View.OnClickListener, View.OnTouchListener, MainScreenController {
     final int RequestPermission = 48;
     MicView micView;
 
@@ -440,11 +440,11 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
             case R.id.tkCreateChannelBt:
                 onClickChannelCreate();
                 break;
-            /*case R.id.tkTripBt:
+            case R.id.tkTripBt:
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setData(Uri.parse("https://onesto.re/0000776638"));
                 getActivity().startActivity(intent);
-                break;*/
+                break;
             case R.id.tkEmergencyBt:
                 onClickEmergency();
                 break;
@@ -531,8 +531,9 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
 
     }
 
+    @Override
     public void joinChannel(final ChannelsEntity channel) {
-        service.joinChannel(channel);
+        if (service != null) service.joinChannel(channel);
     }
 
     void setupTrafficCalc() {
@@ -655,6 +656,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         locationSpeed.stop();
     }
 
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         WsLog.w(event.getAction() + "//" + event.getKeyCode());
         PreferenceEntity pref = SharedPreferencesCache.getPreference();
@@ -702,7 +704,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         return false;
     }
 
-
+    @Override
     public void stopThreads() {
         socketInstance().stopOpReader();
         socketInstance().stopKeepConnection();
@@ -765,6 +767,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
     }
 
     private void openTalkieBigFragment() {
+        SharedPreferencesCache.setLastUsedScreen("Big");
         stopLocationSpeed();
         TalkieBigFragment fragment = new TalkieBigFragment();
         fragment.setOnCompleteListener(new OnCompleteListener() {
@@ -774,9 +777,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
             }
         });
         getFragmentManager().beginTransaction()
-                .hide(TalkieFragment.this)
-                .add(R.id.container_main, fragment)
-                .addToBackStack(null)
+                .replace(R.id.container_main, fragment)
                 .commit();
     }
 
@@ -926,6 +927,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         }
     }
 
+    @Override
     public void requestUserList() {
         if (GlobalVars.ChannelId.isEmpty()) {
             Toast.makeText(getActivity(), "채널에 입장해주세요", Toast.LENGTH_SHORT).show();
@@ -982,14 +984,14 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
     public void onResume() {
         super.onResume();
         WsLog.d("onResume");
-        getActivity().stopService(new Intent(getActivity(), FloatingButtonService.class));
+        // 플로팅 뷰 끄는 로직 제거 (화면 전환 시 띄우지 않기 위해)
         clockHandler.post(clockRunnable);
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        getActivity().startService(new Intent(getActivity(), FloatingButtonService.class));
+        // 플로팅 뷰 띄우는 로직 제거 (화면 전환 시 띄우지 않기 위해)
         clockHandler.removeCallbacks(clockRunnable);
     }
 
@@ -1083,7 +1085,7 @@ public class TalkieFragment extends Fragment implements View.OnClickListener, Vi
         bindOnClickListener(view,R.id.tkChannelsBt);
         bindOnClickListener(view,R.id.tkCallSmsBt);
         bindOnClickListener(view,R.id.tkShutdownBt);
-//        bindOnClickListener(view,R.id.tkTripBt);
+        bindOnClickListener(view,R.id.tkTripBt);
         bindOnClickListener(view,R.id.tkBusLinkBt);
         bindOnClickListener(view,R.id.tkCreateChannelBt);
         bindOnClickListener(view,R.id.tkUsersCounterBt);

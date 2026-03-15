@@ -51,6 +51,7 @@ public class SharedPreferencesCache {
 
     public final static String KeyStartSound = "StartSound";
     public final static String KeyFinishSound = "FinishSound";
+    public final static String KeyLastUsedScreen = "LastUsedScreen";
 
 
     private final static String KeyTTS = "TTS";
@@ -387,6 +388,20 @@ public class SharedPreferencesCache {
         Context context = BaseApplication.getApplication().getApplicationContext();
         SharedPreferences prefs = context.getSharedPreferences(KeyEnvironments, Context.MODE_PRIVATE);
         return prefs.getInt(KeyMediaVolume, -1);
+    }
+
+    public static void setLastUsedScreen(String screenName) {
+        Context context = BaseApplication.getApplication().getApplicationContext();
+        SharedPreferences prefs = context.getSharedPreferences(KeyEnvironments, Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString(KeyLastUsedScreen, screenName);
+        editor.apply();
+    }
+
+    public static String getLastUsedScreen() {
+        Context context = BaseApplication.getApplication().getApplicationContext();
+        SharedPreferences prefs = context.getSharedPreferences(KeyEnvironments, Context.MODE_PRIVATE);
+        return prefs.getString(KeyLastUsedScreen, "Main");
     }
 
 }

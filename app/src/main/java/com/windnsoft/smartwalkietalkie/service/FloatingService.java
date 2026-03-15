@@ -1497,7 +1497,9 @@ public class FloatingService extends Service implements View.OnTouchListener , V
                     WsLog.w(action + "??");
                     if (action.equals(GlobalVars.IntentKeyMediaButton)) {
                         onMicTouch(MotionEvent.ACTION_DOWN);
-                    } else if ("android.media.VOLUME_CHANGED_ACTION".equals(action)) {
+                    } else if (action.equals(GlobalVars.IntentKeyMediaButtonDown)) {
+                        onMicTouch(MotionEvent.ACTION_UP);
+                    }else if ("android.media.VOLUME_CHANGED_ACTION".equals(action)) {
                         Integer changedVolume = (Integer) intent.getExtras().get("android.media.EXTRA_VOLUME_STREAM_VALUE");
                         WsLog.i("volume:" + changedVolume);
 

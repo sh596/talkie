@@ -66,6 +66,25 @@
                 android:text="새로고침"/>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/mapMenuBt"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        app:cardCornerRadius="36dp"
+        app:cardElevation="0dp"
+        android:backgroundTint="#90000000"
+        android:layout_margin="16dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/mapRefreshBt">
+
+        <ImageView
+            android:layout_gravity="center"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@drawable/menu_icon"
+            />
+    </androidx.cardview.widget.CardView>
     <androidx.cardview.widget.CardView
         android:layout_width="0dp"
         android:layout_height="wrap_content"
