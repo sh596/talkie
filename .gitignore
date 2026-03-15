@@ -8,3 +8,5 @@
 
 # Sentry Config File
 sentry.properties
+*.apk
+*.hprof

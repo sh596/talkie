@@ -493,7 +493,7 @@ public class MainActivity extends AppCompatActivity {
         if (mSettingsContentObserver != null)
             getApplicationContext().getContentResolver().unregisterContentObserver(mSettingsContentObserver);
 //        ComponentName component = new ComponentName(this, NetworkStateReceiver.class);
-//        getPackageManager().setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+//        getPackageManager().setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
 //        int status = getPackageManager().getComponentEnabledSetting(component);
 //        if(status == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
 //            WsLog.d("receiver is enabled");
